@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- 🔍 Google Search Console Verification Tag -->
   <meta name="google-site-verification" content="NI8xvjDzD_SSRkfPfkjl1SH-cowkERT9cvhxeZgCR7g" />
   <title>Login | TaskPro Elite</title>
 
@@ -12,7 +11,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
-    /* 🎨 CUSTOM 5-COLOR EARTHY LUXE PALETTE */
     :root {
       --c-black: #0C0E12;
       --c-surface: #15181E;
@@ -60,7 +58,6 @@
       box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
     }
 
-    /* ================= LEFT SHOWCASE SLIDER ================= */
     .showcase-container {
       position: relative;
       overflow: hidden;
@@ -187,7 +184,6 @@
       width: 48px;
     }
 
-    /* ================= RIGHT LOGIN PANEL ================= */
     .login-panel {
       display: flex;
       align-items: center;
@@ -224,7 +220,6 @@
       margin-bottom: 22px;
     }
 
-    /* Flash Message Box */
     .flash-box {
       background: rgba(239, 68, 68, 0.12);
       border: 1px solid rgba(239, 68, 68, 0.3);
@@ -243,7 +238,6 @@
       color: #6ee7b7;
     }
 
-    /* Inputs */
     .form-group {
       margin-bottom: 16px;
     }
@@ -302,7 +296,6 @@
       color: var(--c-cream);
     }
 
-    /* Sign In Button */
     .btn-signin {
       width: 100%;
       height: 48px;
@@ -343,7 +336,6 @@
       background: var(--c-border);
     }
 
-    /* Google Button */
     .google-login {
       width: 100%;
       height: 48px;
@@ -395,7 +387,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Responsive */
     @media (max-width: 860px) {
       body { padding: 14px; }
       .login-card { grid-template-columns: 1fr; gap: 0; padding: 10px; }
@@ -408,23 +399,20 @@
 
 <body>
   <main class="login-card">
-    
-    <!-- 🖼️ SHOWCASE SECTION WITH 3 AUTO-SLIDING PHOTOS -->
+
     <section class="showcase-container">
       <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?auto=format&fit=crop&w=1200&q=85');"></div>
       <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1200&q=85');"></div>
       <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1200&q=85');"></div>
 
-      <!-- Brand Header -->
       <div class="brand">
         <div class="brand-mark">✓</div>
         <span>TaskPro Elite</span>
       </div>
 
-      <!-- Dynamic Rotating Text -->
       <div class="showcase-content">
         <span class="tag">Next-Gen Workspace</span>
-        
+
         <div class="slide-text active">
           <h1>Plan less.<br>Achieve more.</h1>
           <p>Keep your tasks, milestones, and high-priority goals organized in one focused real-time workspace.</p>
@@ -440,7 +428,6 @@
           <p>Gain total clarity over your projects with automated reports and intelligent workflow reminders.</p>
         </div>
 
-        <!-- Progress Indicators -->
         <div class="progress">
           <span class="active" onclick="goToSlide(0)"></span>
           <span onclick="goToSlide(1)"></span>
@@ -449,14 +436,12 @@
       </div>
     </section>
 
-    <!-- 🔐 LOGIN FORM PANEL -->
     <section class="login-panel">
       <div class="login-content">
         <p class="welcome-label">Welcome Back</p>
         <h2>Sign in to your workspace</h2>
         <p class="subtitle">Enter your credentials to access your task dashboard.</p>
 
-        <!-- Flash Messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
             {% for category, message in messages %}
@@ -465,8 +450,8 @@
           {% endif %}
         {% endwith %}
 
-        <!-- Form -->
         <form action="/login" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="form-group">
             <label for="username">Username or Email</label>
             <div class="input-wrapper">
@@ -487,7 +472,6 @@
 
         <div class="divider">OR</div>
 
-        <!-- Google OAuth Login -->
         <a href="/login/google" class="google-login">
           <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M21.35 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h5.23a4.47 4.47 0 0 1-1.94 2.93v2.79h3.14c1.84-1.69 2.92-4.18 2.92-7.75Z"/>
@@ -506,7 +490,6 @@
 
   </main>
 
-  <!-- ================= SCRIPTS ================= -->
   <script>
     function togglePasswordVisibility() {
       const passInput = document.getElementById('password');
