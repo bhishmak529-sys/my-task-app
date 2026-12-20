@@ -22,26 +22,24 @@ from flask_login import (
     UserMixin, login_user, LoginManager,
     login_required, logout_user, current_user
 )
+from flask_wtf.csrf import CSRFProtect, CSRFError
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from werkzeug.middleware.proxy_fix import ProxyFix
 from authlib.integrations.flask_client import OAuth
-from sqlalchemy import func
-from flask_socketio import SocketIO
+from sqlalchemy import func, text
+from flask_socketio import SocketIO, join_room
 from apscheduler.schedulers.background import BackgroundScheduler
 from fpdf import FPDF
 
-# ================= APP CONFIGURATION =================
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 
-# Load credentials from environment variables
 SYSTEM_EMAIL = os.getenv('SYSTEM_EMAIL')
 SYSTEM_APP_PASSWORD = os.getenv('SYSTEM_APP_PASSWORD')
 
 app.config['SECRET_KEY'] = os.getenv('FLASK_SECRET_KEY', 'supersecretkey123')
 
-# Database configuration with connection pooling for Render/PostgreSQL
 db_url = os.getenv('DATABASE_URL', 'sqlite:///taskpro_live_production.db')
 if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
@@ -54,7 +52,6 @@ app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
     "pool_timeout": 20,
 }
 
-# Upload security configuration (5 MB max)
 UPLOAD_FOLDER = os.path.join('static', 'uploads')
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024
@@ -63,17 +60,16 @@ ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp', 'pdf', 'txt', 'docx'}
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-# Session cookie hardening
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 if os.getenv('RENDER'):
     app.config['SESSION_COOKIE_SECURE'] = True
 
+csrf = CSRFProtect(app)
 socketio = SocketIO(app, cors_allowed_origins="*")
 db = SQLAlchemy(app)
 oauth = OAuth(app)
 
-# ================= GOOGLE OAUTH CONFIGURATION =================
 google = oauth.register(
     name='google',
     client_id=os.getenv('GOOGLE_ID'),
@@ -97,7 +93,6 @@ def load_user(user_id):
         except Exception:
             return None
 
-# ================= SECURITY HEADERS & ERROR HANDLERS =================
 @app.after_request
 def add_security_headers(response):
     response.headers['X-Content-Type-Options'] = 'nosniff'
@@ -108,6 +103,13 @@ def add_security_headers(response):
     else:
         response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return response
+
+@app.errorhandler(CSRFError)
+def handle_csrf_error(e):
+    if request.is_json:
+        return jsonify({"success": False, "message": "Session expired. Please refresh."}), 400
+    flash("Session expired. Please try again. 🔄", "error")
+    return redirect(request.referrer or url_for('login'))
 
 @app.errorhandler(413)
 def handle_file_too_large(e):
@@ -121,7 +123,6 @@ def handle_500_error(e):
     flash("Session refreshed after inactivity. Please continue. 🔄", "info")
     return redirect(url_for('login'))
 
-# ================= DATABASE MODELS =================
 class User(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(100), unique=True, nullable=False)
@@ -129,6 +130,7 @@ class User(db.Model, UserMixin):
     profile_pic = db.Column(db.String(300), nullable=True)
     password = db.Column(db.String(150), nullable=False)
     xp = db.Column(db.Integer, default=0)
+    leaderboard_opted_in = db.Column(db.Boolean, default=False)
     tasks = db.relationship('Task', backref='owner', lazy=True)
 
     @property
@@ -188,8 +190,44 @@ class Task(db.Model):
 
 with app.app_context():
     db.create_all()
+    try:
+        db.session.execute(text('ALTER TABLE "user" ADD COLUMN leaderboard_opted_in BOOLEAN DEFAULT FALSE'))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
 
-# ================= EMAIL HELPER =================
+@socketio.on('connect')
+def handle_connect():
+    if current_user.is_authenticated:
+        join_room(f"user_{current_user.id}")
+
+def get_task_participant_ids(task):
+    ids = {task.user_id}
+    for u in task.collaborators:
+        ids.add(u.id)
+    return ids
+
+def emit_to_users(user_ids, event_name, payload):
+    for uid in user_ids:
+        socketio.emit(event_name, payload, room=f"user_{uid}")
+
+def get_user_board_stats(user):
+    tasks = list(set(Task.query.filter_by(user_id=user.id).all() + user.shared_tasks.all()))
+    counts = {
+        'Backlog': sum(1 for t in tasks if t.status == 'Backlog'),
+        'To Do': sum(1 for t in tasks if t.status == 'To Do'),
+        'In Progress': sum(1 for t in tasks if t.status == 'In Progress'),
+        'Done': sum(1 for t in tasks if t.status == 'Done')
+    }
+    total = len(tasks)
+    progress = round((counts['Done'] / total) * 100) if total > 0 else 0
+    return {
+        "progress": progress,
+        "counts": counts,
+        "xp": user.xp or 0,
+        "badge": user.badge
+    }
+
 def send_notification_email(receiver_email, sender_name, task_name):
     if not SYSTEM_EMAIL or not SYSTEM_APP_PASSWORD:
         return
@@ -210,7 +248,6 @@ def send_notification_email(receiver_email, sender_name, task_name):
     except Exception as e:
         print(f"Email delivery error: {e}")
 
-# ================= AUTHENTICATION ROUTES =================
 @app.route('/login/google')
 def google_login():
     redirect_uri = url_for('google_authorize', _external=True)
@@ -282,7 +319,7 @@ def register():
             flash("Account created successfully! Please login. 🎉", "success")
             return redirect(url_for('login'))
 
-        except Exception as e:
+        except Exception:
             db.session.rollback()
             flash("An error occurred during registration. Please try again.", "error")
             return render_template("register.html")
@@ -310,7 +347,6 @@ def logout():
     flash("You have been logged out securely. 👋", "info")
     return redirect(url_for('login'))
 
-# ================= PROFILE & SETTINGS =================
 @app.route("/update_profile", methods=["POST"])
 @login_required
 def update_profile():
@@ -366,7 +402,6 @@ def change_password():
     flash("Security Alert: Password changed successfully! 🔒", "success")
     return redirect(url_for('home'))
 
-# ================= CORE TASK ROUTES =================
 @app.route("/")
 @login_required
 def home():
@@ -456,7 +491,11 @@ def add_task():
         db.session.commit()
 
         final_name = current_user.display_name if current_user.display_name else current_user.username.split('@')[0]
-        socketio.emit('board_changed', {'user': final_name, 'task': name, 'status': 'Backlog'})
+        emit_to_users(
+            {current_user.id},
+            'board_changed',
+            {'user': final_name, 'user_id': current_user.id, 'task': name, 'status': 'Backlog'}
+        )
         flash(f"New task '{name}' added successfully! ✅", "success")
 
     return redirect(url_for('home'))
@@ -480,17 +519,26 @@ def move_task(tid, new_status):
         db.session.commit()
 
         final_name = current_user.display_name if current_user.display_name else current_user.username.split('@')[0]
-        socketio.emit('board_changed', {'user': final_name, 'task': task.name, 'status': task.status})
+        emit_to_users(
+            get_task_participant_ids(task),
+            'board_changed',
+            {'user': final_name, 'user_id': current_user.id, 'task': task.name, 'status': task.status}
+        )
     return redirect(url_for('home'))
 
 @app.route("/update_status", methods=["POST"])
 @login_required
 def update_status():
-    data = request.get_json()
-    task = db.session.get(Task, data['task_id'])
+    data = request.get_json() or {}
+    task_id = data.get('task_id')
+    new_status = data.get('new_status')
+    if not task_id or not new_status:
+        return jsonify({"success": False}), 400
+
+    task = db.session.get(Task, int(task_id))
     if task and (task.user_id == current_user.id or current_user in task.collaborators):
         old_status = task.status
-        task.status = data['new_status']
+        task.status = new_status
 
         if current_user.xp is None:
             current_user.xp = 0
@@ -503,9 +551,15 @@ def update_status():
         db.session.commit()
 
         final_name = current_user.display_name if current_user.display_name else current_user.username.split('@')[0]
-        socketio.emit('board_changed', {'user': final_name, 'task': task.name, 'status': task.status})
-        return jsonify({"success": True})
-    return jsonify({"success": False})
+        emit_to_users(
+            get_task_participant_ids(task),
+            'board_changed',
+            {'user': final_name, 'user_id': current_user.id, 'task': task.name, 'status': task.status}
+        )
+
+        stats = get_user_board_stats(current_user)
+        return jsonify({"success": True, **stats})
+    return jsonify({"success": False}), 403
 
 @app.route("/edit/<int:tid>", methods=['GET', 'POST'])
 @login_required
@@ -523,30 +577,39 @@ def edit_task(tid):
         db.session.commit()
 
         final_name = current_user.display_name if current_user.display_name else current_user.username.split('@')[0]
-        socketio.emit('board_changed', {'user': final_name, 'task': task.name, 'status': "Updated"})
+        emit_to_users(
+            get_task_participant_ids(task),
+            'board_changed',
+            {'user': final_name, 'user_id': current_user.id, 'task': task.name, 'status': "Updated"}
+        )
         flash("Task updated! 📝", "info")
         return redirect(url_for('home'))
     return render_template("edit.html", task=task)
 
-@app.route("/delete/<int:tid>")
+@app.route("/delete/<int:tid>", methods=["POST"])
 @login_required
 def delete_task(tid):
     task = db.session.get(Task, tid)
     if task and task.user_id == current_user.id:
         task_name = task.name
+        participant_ids = get_task_participant_ids(task)
         db.session.add(ActivityLog(description=f"Deleted task: '{task.name}'", user_id=current_user.id))
         db.session.delete(task)
         db.session.commit()
 
         final_name = current_user.display_name if current_user.display_name else current_user.username.split('@')[0]
-        socketio.emit('board_changed', {'user': final_name, 'task': task_name, 'status': "Deleted"})
+        emit_to_users(
+            participant_ids,
+            'board_changed',
+            {'user': final_name, 'user_id': current_user.id, 'task': task_name, 'status': "Deleted"}
+        )
         flash("Task deleted permanently! 🗑️", "success")
     return redirect(url_for('home'))
 
 @app.route("/save_description", methods=["POST"])
 @login_required
 def save_description():
-    data = request.get_json()
+    data = request.get_json() or {}
     task = db.session.get(Task, data.get('task_id'))
     if task and (task.user_id == current_user.id or current_user in task.collaborators):
         task.description = data.get('description')
@@ -554,7 +617,6 @@ def save_description():
         return jsonify({"success": True})
     return jsonify({"success": False})
 
-# ================= SUB-TASKS & LIVE CHAT =================
 @app.route("/get_subtasks/<int:tid>")
 @login_required
 def get_subtasks(tid):
@@ -569,7 +631,7 @@ def get_subtasks(tid):
 def add_subtask(tid):
     task = db.session.get(Task, tid)
     if task and (task.user_id == current_user.id or current_user in task.collaborators):
-        title = request.get_json().get("title", "").strip()
+        title = (request.get_json() or {}).get("title", "").strip()
         if title:
             db.session.add(SubTask(title=title, task_id=tid))
             db.session.commit()
@@ -627,7 +689,7 @@ def get_comments(tid):
 def add_comment(tid):
     task = db.session.get(Task, tid)
     if task and (task.user_id == current_user.id or current_user in task.collaborators):
-        text_content = request.get_json().get("text", "").strip()
+        text_content = (request.get_json() or {}).get("text", "").strip()
         if text_content:
             new_comment = Comment(text=text_content, task_id=tid, user_id=current_user.id)
             db.session.add(new_comment)
@@ -641,15 +703,14 @@ def add_comment(tid):
                 "user_id": current_user.id,
                 "time": new_comment.timestamp.strftime('%I:%M %p')
             }
-            socketio.emit('new_chat_message', chat_data)
+            emit_to_users(get_task_participant_ids(task), 'new_chat_message', chat_data)
             return jsonify({"success": True})
     return jsonify({"success": False})
 
-# ================= COLLABORATION ROUTES =================
 @app.route("/share_task", methods=["POST"])
 @login_required
 def share_task():
-    data = request.get_json()
+    data = request.get_json() or {}
     task = db.session.get(Task, data.get('task_id'))
     friend = User.query.filter_by(username=data.get('friend_username')).first()
 
@@ -659,11 +720,16 @@ def share_task():
                 task.collaborators.append(friend)
                 db.session.add(ActivityLog(description=f"Shared task '{task.name}' with {friend.username}", user_id=current_user.id))
                 db.session.commit()
-                socketio.emit('board_changed', {'user': 'System', 'task': task.name, 'status': f"Shared with {friend.username}"})
+
+                emit_to_users(
+                    get_task_participant_ids(task),
+                    'board_changed',
+                    {'user': 'System', 'user_id': current_user.id, 'task': task.name, 'status': f"Shared with {friend.username}"}
+                )
 
                 sender_name = current_user.display_name if current_user.display_name else current_user.username.split('@')[0]
                 notification_msg = f"New Task Shared! {sender_name} assigned you '{task.name}'."
-                socketio.emit('notify_user', {'msg': notification_msg})
+                emit_to_users({friend.id}, 'notify_user', {'msg': notification_msg})
 
                 socketio.start_background_task(send_notification_email, friend.username, sender_name, task.name)
                 return jsonify({"success": True, "message": "Task shared & Notification sent! 🔔"})
@@ -690,7 +756,6 @@ def remove_collaborator(tid, uid):
         return jsonify({"success": True})
     return jsonify({"success": False})
 
-# ================= FILE ATTACHMENTS =================
 @app.route("/upload_attachment/<int:tid>", methods=["POST"])
 @login_required
 def upload_attachment(tid):
@@ -745,7 +810,6 @@ def remove_attachment(aid):
 
     return redirect(url_for('home'))
 
-# ================= DASHBOARD & EXPORT =================
 @app.route("/dashboard")
 @login_required
 def dashboard():
@@ -848,7 +912,6 @@ def export_pdf():
         headers={"Content-disposition": "attachment; filename=TaskPro_Report.pdf"}
     )
 
-# ================= CALENDAR & HEATMAP ROUTES =================
 @app.route("/calendar")
 @login_required
 def calendar_view():
@@ -939,6 +1002,42 @@ def heatmap_data():
         "total_active_days": total_active_days
     })
 
+@app.route("/api/leaderboard")
+@login_required
+def api_leaderboard():
+    opted_in = bool(current_user.leaderboard_opted_in)
+    top_users = (
+        User.query.filter_by(leaderboard_opted_in=True)
+        .order_by(func.coalesce(User.xp, 0).desc(), User.id.asc())
+        .limit(10)
+        .all()
+    )
+
+    entries = []
+    for idx, u in enumerate(top_users, start=1):
+        name = u.display_name if u.display_name else u.username.split('@')[0]
+        entries.append({
+            "rank": idx,
+            "name": name,
+            "xp": u.xp or 0,
+            "badge": u.badge,
+            "is_me": (u.id == current_user.id)
+        })
+
+    return jsonify({
+        "opted_in": opted_in,
+        "leaderboard": entries
+    })
+
+@app.route("/api/leaderboard/toggle", methods=["POST"])
+@login_required
+def toggle_leaderboard():
+    data = request.get_json() or {}
+    join_flag = bool(data.get("join", True))
+    current_user.leaderboard_opted_in = join_flag
+    db.session.commit()
+    return api_leaderboard()
+
 @app.route("/analytics")
 @login_required
 def analytics():
@@ -951,7 +1050,6 @@ def analytics():
     final_name = current_user.display_name if current_user.display_name else current_user.username.split('@')[0]
     return render_template("analytics.html", user_name=final_name, status_dict=status_dict, priority_dict=priority_dict)
 
-# ================= AUTOMATED DAILY BRIEFING SCHEDULER =================
 def daily_morning_briefing():
     if not SYSTEM_EMAIL or not SYSTEM_APP_PASSWORD:
         return
@@ -995,4 +1093,10 @@ scheduler.start()
 atexit.register(lambda: scheduler.shutdown())
 
 if __name__ == "__main__":
-    socketio.run(app, debug=False)
+    port = int(os.environ.get("PORT", 5000))
+    print(f"Server running at: http://127.0.0.1:{port}", flush=True)
+    try:
+        socketio.run(app, host="127.0.0.1", port=port, debug=False)
+    except OSError:
+        print(f"Port {port} busy hai! Server running at: http://127.0.0.1:{port + 1}", flush=True)
+        socketio.run(app, host="127.0.0.1", port=port + 1, debug=False)
