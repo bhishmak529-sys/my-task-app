@@ -12,7 +12,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-SocketIO-5E716A?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![Security](https://img.shields.io/badge/Security-CSRF%20%7C%20XSS%20%7C%20OAuth%202.0-1F7A5A?style=for-the-badge&logo=shield&logoColor=white)](#security--threat-model)
-[![License: MIT](https://img.shields.io/badge/License-MIT-BFA054?style=for-the-badge)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-BFA054?style=for-the-badge)](#license)
 
 <br />
 
@@ -35,7 +35,7 @@
 <br />
 
 <a href="https://my-task-app-hens.onrender.com" target="_blank">
-  <img src="./screenshots/board-preview.svg" alt="TaskPro Elite — Main Kanban Workspace" width="100%" />
+  <img src="screenshot/board-preview.svg" alt="TaskPro Elite — Main Kanban Workspace" width="100%" />
 </a>
 
 <sub><em>TaskPro Elite Workspace — Zero-reload Kanban board, live XP rank badge, quick filtering, and unified Light/Dark theme engine.</em></sub>
@@ -74,24 +74,24 @@ Most personal to-do apps are either bloated enterprise tools or static CRUD list
   <tr>
     <td width="50%" align="center">
       <strong>Agile Kanban &amp; Zero-Reload Board</strong><br /><br />
-      <img src="./screenshots/board-preview.svg" alt="Kanban Board" width="100%" />
+      <img src="screenshot/board-preview.svg" alt="Kanban Board" width="100%" />
       <br /><sub>Drag-and-drop columns, overdue alerts, live search, and instant XP sync</sub>
     </td>
     <td width="50%" align="center">
       <strong>120-Day Heatmap &amp; Analytics Dashboard</strong><br /><br />
-      <img src="./screenshots/dashboard-preview.svg" alt="Analytics Dashboard" width="100%" />
+      <img src="screenshot/dashboard-preview.svg" alt="Analytics Dashboard" width="100%" />
       <br /><sub>GitHub-style streak matrix with Status, Priority, and Category Chart.js graphs</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
       <strong>Interactive FullCalendar Schedule</strong><br /><br />
-      <img src="./screenshots/calendar-preview.svg" alt="Calendar View" width="100%" />
+      <img src="screenshot/calendar-preview.svg" alt="Calendar View" width="100%" />
       <br /><sub>Month, Week &amp; List views with color-coded deadlines</sub>
     </td>
     <td width="50%" align="center">
       <strong>Dedicated Real-Time Task Chat</strong><br /><br />
-      <img src="./screenshots/chat-preview.svg" alt="Real-Time Chat" width="100%" />
+      <img src="screenshot/chat-preview.svg" alt="Real-Time Chat" width="100%" />
       <br /><sub>Private WebSocket chat rooms scoped to task owners and collaborators</sub>
     </td>
   </tr>
@@ -430,11 +430,13 @@ erDiagram
 <summary><strong>Inspect Repository Directory Tree</strong></summary>
 
 ```text
-myTaskapp/
+my-task-app/
 ├── app.py                        # Flask app, ORM models, Socket.IO rooms, CSRF & APScheduler
+├── Procfile                      # Render/Gunicorn Eventlet process configuration
 ├── requirements.txt              # Pinned Python dependencies
-├── .gitignore                    # Ignores .env, venv/, __pycache__/, instance/, *.db, uploads
-├── screenshots/
+├── make_previews.py              # Script to regenerate vector SVG UI previews
+├── README.md                     # Project documentation
+├── screenshot/
 │   ├── board-preview.svg         # Main Kanban board hero preview
 │   ├── dashboard-preview.svg     # Heatmap & Chart.js dashboard preview
 │   ├── calendar-preview.svg      # FullCalendar schedule preview
@@ -465,8 +467,8 @@ myTaskapp/
 ### 1. Clone & Set Up Environment
 
 ```bash
-git clone [https://github.com/](https://github.com/)<your-username>/<your-repo-name>.git
-cd <your-repo-name>
+git clone [https://github.com/bhishmak529-sys/my-task-app.git](https://github.com/bhishmak529-sys/my-task-app.git)
+cd my-task-app
 ```
 
 **Windows (PowerShell):**
@@ -537,12 +539,14 @@ Open **`http://127.0.0.1:5000`** in your browser.
 
 ---
 
+## License
+
 <div align="center">
 
 If you find **TaskPro Elite** useful, consider giving the repository a **Star**!
 
 [![Open Live App](https://img.shields.io/badge/Try%20TaskPro%20Elite%20Now-5E716A?style=for-the-badge&logo=rocket&logoColor=white)](https://my-task-app-hens.onrender.com)
 
-<sub>Released under the <a href="LICENSE">MIT License</a>.</sub>
+<sub>Released under the **MIT License**.</sub>
 
 </div>
