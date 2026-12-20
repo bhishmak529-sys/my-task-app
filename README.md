@@ -1,257 +1,548 @@
 <div align="center">
 
-# TaskPro Elite
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:5E716A,55:7A857C,100:A0785D&height=210&section=header&text=TaskPro%20Elite&fontSize=54&fontColor=FFFFFF&fontAlignY=38&desc=Real-Time%20Kanban%20Workspace%20%E2%80%A2%20Team%20Collaboration%20%E2%80%A2%20XP%20Leaderboard&descAlignY=60&descSize=16&animation=fadeIn" alt="TaskPro Elite Banner" />
 
-**Real-Time Agile Kanban Workspace, Team Collaboration & Gamified Productivity Platform**
-
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-TaskPro%20Elite-A0785D?style=for-the-badge&logo=render&logoColor=white)](https://my-task-app-hens.onrender.com)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Flask](https://img.shields.io/badge/Flask-SocketIO-5E716A?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
-[![Security](https://img.shields.io/badge/Security-CSRF%20%2B%20OAuth%202.0-1F7A5A?style=for-the-badge&logo=shield&logoColor=white)](#security-architecture)
+<a href="https://my-task-app-hens.onrender.com">
+  <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=18&duration=3200&pause=1000&color=A0785D&center=true&vCenter=true&width=720&lines=Zero-Reload+Kanban+Board+with+Live+WebSocket+Sync;Private+Per-User+Rooms+%2B+Real-Time+Task+Chat;120-Day+Streak+Heatmap+%26+Opt-In+Top+10+XP+Leaderboard;Production-Hardened+Flask+App+with+CSRF+%26+Google+OAuth+2.0" alt="TaskPro Elite Highlights" />
+</a>
 
 <br />
 
-<a href="https://my-task-app-hens.onrender.com">
-  <img src="screenshots/board-preview.png" alt="TaskPro Elite Workspace Preview" width="100%" />
-</a>
+[![Live Website](https://img.shields.io/badge/LIVE%20DEMO-my--task--app--hens.onrender.com-A0785D?style=for-the-badge&logo=render&logoColor=white)](https://my-task-app-hens.onrender.com)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-SocketIO-5E716A?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![Security](https://img.shields.io/badge/Security-CSRF%20%7C%20XSS%20%7C%20OAuth%202.0-1F7A5A?style=for-the-badge&logo=shield&logoColor=white)](#security--threat-model)
+[![License: MIT](https://img.shields.io/badge/License-MIT-BFA054?style=for-the-badge)](LICENSE)
+
+<br />
 
 <p>
-  <a href="https://my-task-app-hens.onrender.com"><strong>Open Live Application &rarr;</strong></a>
-  &nbsp;&middot;&nbsp;
-  <a href="#core-features">Features</a>
-  &nbsp;&middot;&nbsp;
+  <a href="https://my-task-app-hens.onrender.com"><strong>Launch Live App</strong></a>
+  &nbsp;&bull;&nbsp;
+  <a href="#visual-tour">Visual Tour</a>
+  &nbsp;&bull;&nbsp;
+  <a href="#feature-highlights">Features</a>
+  &nbsp;&bull;&nbsp;
   <a href="#system-architecture">Architecture</a>
-  &nbsp;&middot;&nbsp;
-  <a href="#local-development-setup">Local Setup</a>
-  &nbsp;&middot;&nbsp;
-  <a href="#deployment-on-render">Deployment</a>
+  &nbsp;&bull;&nbsp;
+  <a href="#database-schema">Database ERD</a>
+  &nbsp;&bull;&nbsp;
+  <a href="#api-contract">API Docs</a>
+  &nbsp;&bull;&nbsp;
+  <a href="#quick-start">Quick Start</a>
 </p>
+
+<br />
+
+<a href="https://my-task-app-hens.onrender.com" target="_blank">
+  <img src="screenshots/board-preview.png" alt="TaskPro Elite — Main Kanban Workspace" width="100%" />
+</a>
+
+<sub><em>TaskPro Elite Workspace — Zero-reload Kanban board, live XP rank badge, quick filtering, and unified Light/Dark theme engine.</em></sub>
 
 </div>
 
 ---
 
-## Overview
-
-**TaskPro Elite** is a full-stack task management and team collaboration platform built with **Flask**, **SQLAlchemy**, and **Flask-SocketIO**. Designed for students, developers, and small teams, it brings together a zero-reload Kanban board, private WebSocket rooms for real-time collaboration, streak-based productivity analytics, and an opt-in Top 10 XP Leaderboard—all inside a clean, dual-theme (Light & Dark) interface.
-
----
-
-## Live Demo
-
-- **Production URL:** [https://my-task-app-hens.onrender.com](https://my-task-app-hens.onrender.com)
-- **Sign-In Options:** Email/Password registration or one-click **Google OAuth 2.0**
-
-> **Note:** On Render's free tier, the server may take 30–50 seconds to wake up on the first visit after inactivity.
+> [!IMPORTANT]
+> **Live Production Deployment:** Experience the full application at **[https://my-task-app-hens.onrender.com](https://my-task-app-hens.onrender.com)** using email registration or one-click **Google OAuth 2.0**.
+> *(Hosted on Render's free tier — initial cold start may take 30–50 seconds after periods of inactivity.)*
 
 ---
 
-## Core Features
+## Why TaskPro Elite?
 
-### 1. Zero-Reload Kanban Workspace
-- **4-Stage Workflow:** Organize tasks across **Backlog**, **To Do**, **In Progress**, and **Done** using smooth drag-and-drop (`SortableJS`) or mobile-friendly quick-move buttons.
-- **Instant Live Sync:** Moving a card updates the completion progress bar, column counters, XP score, and rank badge in place without reloading the page.
-- **Automatic Urgency Sorting:** Overdue tasks float automatically to the top with high-visibility warning indicators.
-- **Live Search & Multi-Filtering:** Filter cards instantaneously by keyword, Category (`Personal`, `Work`, `Urgent`), or Priority (`High`, `Medium`, `Low`).
+Most personal to-do apps are either bloated enterprise tools or static CRUD lists that reload on every click. **TaskPro Elite** is engineered to feel instant, collaborative, and motivating:
 
-### 2. Deep Task Architecture
-- **Detailed Descriptions & Sub-Tasks:** Attach long-form notes and interactive checklists to every card.
-- **Multi-File Attachments & Lightbox:** Upload up to **5 MB** per request (`PNG`, `JPG`, `JPEG`, `GIF`, `WEBP`, `PDF`, `TXT`, `DOCX`) with a horizontal gallery and full-screen image viewer.
-- **Audit Trail:** Track your latest 20 workspace actions with IST timestamps inside the Activity Log modal.
+| Traditional Task Apps | TaskPro Elite |
+| :--- | :--- |
+| Full-page reloads when dragging or updating cards | **Optimistic zero-reload DOM sync** updates progress bar, XP, badge, and column counts live |
+| Broadcasts socket events to all connected clients | **Private per-user Socket.IO rooms** (`user_<id>`) isolate updates strictly to task participants |
+| Static chronological task lists | **Urgency scoring engine** automatically surfaces overdue and due-soon tasks to the top |
+| Public user lists by default | **Consent-first Top 10 Leaderboard** — users explicitly opt in or leave anytime |
+| Isolated task cards | **Task-scoped attachments, checklists, live chat rooms, CSV/PDF reports & 8:00 AM email briefings** |
 
-### 3. Real-Time Collaboration & Live Chat
-- **Per-Task Sharing:** Share individual tasks with registered teammates by username or email—triggering both a live WebSocket toast notification and an automated email alert.
-- **Role-Based Permissions:** Collaborators can edit details, move cards, manage sub-tasks, upload files, and chat, while destructive actions (task deletion and collaborator management) remain strictly locked to the task owner.
-- **Dedicated Live Chat Rooms:** Discuss tasks inside the inline modal discussion feed or open the full-screen real-time chat room (`/chat/<task_id>`).
+---
 
-### 4. Gamification & Opt-In Top 10 Leaderboard
-- **Dynamic XP Engine:** Earn **+10 XP** whenever a task reaches **Done** (and automatically reverse **-10 XP** if moved back to prevent score inflation).
-- **Privacy-First Top 10 Leaderboard:** Users explicitly opt in before appearing on the global Top 10 ranking and can opt out at any time with one click.
+## Visual Tour
 
-| Rank Tier | XP Required | Milestone |
-| :--- | :--- | :--- |
-| **Novice** | `0 – 49 XP` | Starting tier for new workspaces |
-| **Apprentice** | `50 – 149 XP` | 5+ completed tasks |
-| **Pro** | `150 – 299 XP` | 15+ completed tasks |
-| **Elite** | `300 – 499 XP` | 30+ completed tasks |
-| **Legend** | `500+ XP` | Peak productivity tier |
+<details open>
+<summary><strong>Click to expand / collapse workspace gallery</strong></summary>
+<br />
 
-### 5. Analytics, Calendar & Automated Reports
-- **120-Day Activity Heatmap:** GitHub-style consistency matrix tracking **Current Streak**, **Longest Streak**, and **Total Active Days**.
-- **Interactive Charts (`Chart.js`):** Real-time Status Donut, Priority Bar, and Category Pie charts.
-- **FullCalendar Schedule View:** Month, Week, and List views with color-coded deadlines (`Green` = Done, `Red` = High Priority, `Indigo` = Standard).
-- **One-Click Exports:** Download structured **CSV backups** (`TaskPro_Elite_Backup.csv`) or print-ready **PDF board reports** (`TaskPro_Report.pdf`).
-- **8:00 AM Daily Email Briefing:** Automated `APScheduler` job sends a morning agenda of tasks due today to users with valid email addresses.
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>Agile Kanban &amp; Zero-Reload Board</strong><br /><br />
+      <img src="screenshots/board-preview.png" alt="Kanban Board" width="100%" />
+      <br /><sub>Drag-and-drop columns, overdue alerts, live search, and instant XP sync</sub>
+    </td>
+    <td width="50%" align="center">
+      <strong>120-Day Heatmap &amp; Analytics Dashboard</strong><br /><br />
+      <img src="screenshots/dashboard-preview.png" alt="Analytics Dashboard" width="100%" />
+      <br /><sub>GitHub-style streak matrix with Status, Priority, and Category Chart.js graphs</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <strong>Interactive FullCalendar Schedule</strong><br /><br />
+      <img src="screenshots/calendar-preview.png" alt="Calendar View" width="100%" />
+      <br /><sub>Month, Week &amp; List views with color-coded deadlines</sub>
+    </td>
+    <td width="50%" align="center">
+      <strong>Dedicated Real-Time Task Chat</strong><br /><br />
+      <img src="screenshots/chat-preview.png" alt="Real-Time Chat" width="100%" />
+      <br /><sub>Private WebSocket chat rooms scoped to task owners and collaborators</sub>
+    </td>
+  </tr>
+</table>
+
+</details>
+
+---
+
+## Feature Highlights
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Zero-Reload Kanban Engine</h3>
+      <ul>
+        <li>4-stage workflow: <code>Backlog</code> &rarr; <code>To Do</code> &rarr; <code>In Progress</code> &rarr; <code>Done</code>.</li>
+        <li>Desktop drag-and-drop via <strong>SortableJS</strong> + one-tap mobile move buttons.</li>
+        <li>Live DOM updates for board completion %, column counters, and XP rank without refreshing.</li>
+        <li>Instant client-side keyword search + server-side Category &amp; Priority filters.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Real-Time Collaboration &amp; Chat</h3>
+      <ul>
+        <li>Share individual tasks by username or email with instant in-app toast + Gmail SMTP alert.</li>
+        <li>Role-based guardrails: collaborators can edit, move, comment &amp; upload, while only owners can delete or revoke access.</li>
+        <li>Inline modal discussion feed + dedicated full-screen WebSocket chat room (<code>/chat/&lt;id&gt;</code>).</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Gamification &amp; Top 10 Leaderboard</h3>
+      <ul>
+        <li>Earn <strong>+10 XP</strong> on moving tasks to <code>Done</code> (auto-reverses <code>-10 XP</code> if moved back).</li>
+        <li>5 progression ranks: <code>Novice</code> &rarr; <code>Apprentice</code> &rarr; <code>Pro</code> &rarr; <code>Elite</code> &rarr; <code>Legend</code>.</li>
+        <li>Opt-in global <strong>Top 10 Leaderboard</strong> with instant join/leave privacy controls and confetti celebration.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Analytics, Exports &amp; Automation</h3>
+      <ul>
+        <li>120-day completion heatmap tracking <strong>Current Streak</strong>, <strong>Longest Streak</strong>, and <strong>Active Days</strong>.</li>
+        <li>One-click <strong>CSV backup</strong> and print-ready <strong>PDF report</strong> exports.</li>
+        <li>Automated <strong>8:00 AM IST Daily Agenda</strong> emails via <code>APScheduler</code> for tasks due today.</li>
+        <li>Multi-file uploads (up to <code>5 MB</code>) with horizontal gallery &amp; full-screen image lightbox.</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Gamification & Urgency Engine
+
+### 1. XP Progression & Rank Tiers
+
+| Rank Badge | XP Threshold | Tasks Completed | Unlock Logic |
+| :--- | :---: | :---: | :--- |
+| **Novice** | `0 – 49 XP` | `0 – 4` | Default tier on account creation |
+| **Apprentice** | `50 – 149 XP` | `5 – 14` | Dynamic `@property` computed on `User` |
+| **Pro** | `150 – 299 XP` | `15 – 29` | Updates live in header & settings progress bar |
+| **Elite** | `300 – 499 XP` | `30 – 49` | Highlighted in Top 10 Leaderboard |
+| **Legend** | `500+ XP` | `50+` | Max progress bar milestone (`500 / 500 XP`) |
+
+### 2. Smart Urgency Sorting Algorithm
+
+Every time the board loads (`GET /`), active tasks are ranked dynamically by an urgency score (`sort_score`) computed in IST (`UTC + 5:30`):
+
+```text
+Priority Order (Lowest score floats to top):
+  [1]        Overdue tasks (due_date < today)        -> Highlighted overdue card + warning badge
+  [2]        Due today or tomorrow (delta in [0, 1]) -> Immediate focus band
+  [3 + d]    Upcoming dated tasks (d = days left)    -> Nearest deadline first
+  [500-700]  Undated active tasks                    -> High (500) > Medium (600) > Low (700)
+  [9999]     Completed tasks (status == 'Done')      -> Archived cleanly at the bottom
+```
 
 ---
 
 ## System Architecture
 
 ```mermaid
-flowchart LR
-    Client["Browser Client<br/>HTML / CSS / JS / SortableJS / Chart.js"]
-    Socket["Socket.IO Client<br/>Private Room: user_&lt;id&gt;"]
-
-    subgraph Backend["Flask Application (Eventlet WSGI)"]
-        Auth["Flask-Login &amp; Authlib<br/>Google OAuth 2.0"]
-        Security["Flask-WTF CSRF &amp;<br/>Security Headers"]
-        Routes["REST Routes &amp; Board APIs"]
-        RT["Flask-SocketIO Server"]
-        Cron["APScheduler<br/>08:00 AM IST Briefing"]
+flowchart TB
+    subgraph Client["Client Layer (Browser)"]
+        UI["Jinja2 + Vanilla JS + CSS Themes<br/>SortableJS • Chart.js • FullCalendar"]
+        WSClient["Socket.IO Client<br/>Scoped Room Listener"]
     end
 
-    DB[("SQLite / PostgreSQL<br/>SQLAlchemy ORM")]
-    SMTP["Gmail SMTP<br/>Share Alerts &amp; Briefings"]
+    subgraph App["Flask Application Server (Eventlet WSGI)"]
+        Proxy["ProxyFix Middleware<br/>HTTPS Scheme & Host Resolution"]
+        Sec["Flask-WTF CSRF + Security Headers"]
+        Auth["Flask-Login + Authlib<br/>Google OAuth 2.0"]
+        API["REST Endpoints & Board Engine"]
+        RT["Flask-SocketIO<br/>Private Room Router: user_&lt;id&gt;"]
+        Job["APScheduler Cron<br/>08:00 AM IST Briefing"]
+    end
 
-    Client -- "HTTPS + X-CSRFToken" --> Security --> Routes
-    Client -- "OAuth / Session" --> Auth --> DB
-    Routes --> DB
-    Routes --> RT
-    Socket <-- "Scoped Real-Time Events" --> RT
-    Cron --> DB
-    Cron --> SMTP
-    Routes -- "Background Task" --> SMTP
+    subgraph Data["Persistence & External Services"]
+        DB[("SQLAlchemy ORM<br/>SQLite (Dev) / PostgreSQL (Prod)")]
+        FS[("Static Uploads<br/>5 MB Cap + Allowlist")]
+        SMTP["Gmail SMTP (TLS 587)<br/>Share Alerts & Morning Agenda"]
+    end
+
+    UI -- "HTTPS + X-CSRFToken" --> Proxy --> Sec --> API
+    UI -- "OAuth 2.0 / Session" --> Auth --> DB
+    WSClient <-- "WebSocket Events" --> RT
+    API --> DB
+    API --> FS
+    API --> RT
+    API -. "Background Task" .-> SMTP
+    Job --> DB
+    Job -. "08:00 AM Daily" .-> SMTP
 ```
+
+### Real-Time Event Flow (Zero-Reload Sync & Scoped Rooms)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Owner as User A (Owner)
+    participant Flask as Flask + SocketIO
+    participant DB as SQLAlchemy DB
+    actor Collab as User B (Collaborator)
+
+    Owner->>Flask: WS connect (authenticated)
+    Flask-->>Owner: join_room("user_A")
+    Collab->>Flask: WS connect (authenticated)
+    Flask-->>Collab: join_room("user_B")
+
+    Owner->>Flask: POST /update_status {task_id, new_status: "Done"} + X-CSRFToken
+    Flask->>DB: Update task.status, Award +10 XP, Insert ActivityLog
+    DB-->>Flask: Commit OK + Fresh Board Stats
+    Flask-->>Owner: 200 JSON {success, progress, counts, xp, badge}
+    Note over Owner: DOM updates instantly (No page reload + Confetti)
+    Flask-->>Collab: emit("board_changed", room="user_B")
+    Note over Collab: Toast notification displayed; unrelated users receive nothing
+```
+
+---
+
+## Database Schema
+
+<details>
+<summary><strong>View Entity-Relationship Diagram (7 SQLAlchemy Models / Tables)</strong></summary>
+<br />
+
+```mermaid
+erDiagram
+    USER ||--o{ TASK : owns
+    USER ||--o{ ACTIVITY_LOG : generates
+    USER ||--o{ COMMENT : writes
+    USER }o--o{ TASK : "collaborates via task_collaborators"
+    TASK ||--o{ SUB_TASK : contains
+    TASK ||--o{ COMMENT : has
+    TASK ||--o{ ATTACHMENT : stores
+
+    USER {
+        int id PK
+        string username UK
+        string display_name
+        string profile_pic
+        string password
+        int xp
+        boolean leaderboard_opted_in
+    }
+
+    TASK {
+        int id PK
+        string name
+        string category
+        string priority
+        string due_date
+        string status
+        text description
+        int user_id FK
+        datetime date_created
+    }
+
+    SUB_TASK {
+        int id PK
+        string title
+        boolean is_completed
+        int task_id FK
+    }
+
+    COMMENT {
+        int id PK
+        string text
+        datetime timestamp
+        int task_id FK
+        int user_id FK
+    }
+
+    ATTACHMENT {
+        int id PK
+        string file_path
+        int task_id FK
+    }
+
+    ACTIVITY_LOG {
+        int id PK
+        string description
+        datetime timestamp
+        int user_id FK
+    }
+```
+
+> [!NOTE]
+> On startup, `app.py` executes `db.create_all()` alongside a safe idempotent `ALTER TABLE` check for `leaderboard_opted_in`, ensuring seamless upgrades on existing SQLite and PostgreSQL databases without manual migrations.
+
+</details>
+
+---
+
+## Security & Threat Model
+
+| Security Vector | Implemented Defense | Enforcement Point |
+| :--- | :--- | :--- |
+| **Cross-Site Request Forgery (CSRF)** | Global `Flask-WTF` `CSRFProtect` validating `csrf_token` on all HTML forms and `X-CSRFToken` header on all JSON `fetch()` mutations | `app.py`, all `POST` forms & JS `postJSON()` |
+| **Cross-Site Scripting (XSS)** | Strict client-side DOM escaping (`escapeHTML()`) before rendering comments, sub-tasks, collaborator chips, and leaderboard names | `index.html`, `chat.html` |
+| **Cross-User Data Leakage** | Private Socket.IO rooms (`user_<id>`) + server-side participant verification (`owner` or `collaborator`) on every read/write route | `emit_to_users()`, route guards |
+| **Destructive Action Abuse** | Task deletion strictly restricted to `POST /delete/<tid>` (owner-only) with client confirmation prompt | `delete_task()`, `index.html` |
+| **Credential Exposure** | Passwords hashed with `pbkdf2:sha256` (Google OAuth accounts receive `secrets.token_urlsafe(20)` random hashes) | `register()`, `google_authorize()`, `change_password()` |
+| **Session & Header Hardening** | `HttpOnly`, `SameSite=Lax`, production `Secure` cookies; `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy` | `app.config`, `@app.after_request` |
+| **Malicious File Uploads** | `5 MB` cap (`MAX_CONTENT_LENGTH`), strict extension allowlist (`png, jpg, jpeg, gif, webp, pdf, txt, docx`), `secure_filename()` + random hex prefix | `upload_attachment()`, `update_profile()` |
+| **DB Connection Drops (Cloud)** | SQLAlchemy engine configured with `pool_pre_ping=True`, `pool_recycle=270`, `pool_timeout=20`, and auto `postgres://` URI normalization | `SQLALCHEMY_ENGINE_OPTIONS` |
 
 ---
 
 ## Tech Stack
 
-| Layer | Technologies |
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=python,flask,html,css,js,sqlite,postgres,git,github,vscode" alt="Tech Stack Icons" />
+
+</div>
+
+| Domain | Tools & Libraries |
 | :--- | :--- |
-| **Backend** | Python 3.10+, Flask, Flask-SQLAlchemy, Flask-Login, Eventlet |
-| **Real-Time & Scheduling** | Flask-SocketIO (WebSockets), APScheduler |
-| **Security & Auth** | Flask-WTF (CSRF), Werkzeug (`pbkdf2:sha256`), Authlib (Google OAuth 2.0), ProxyFix |
-| **Frontend** | Jinja2, Vanilla JavaScript, CSS Custom Properties (Light/Dark Sync) |
-| **UI Libraries** | SortableJS, FullCalendar v6, Chart.js, Canvas Confetti |
-| **Reporting & Email** | FPDF (`export/pdf`), Python `csv`, `smtplib` (Gmail TLS) |
-| **Database & Hosting** | SQLite (Local) / PostgreSQL (Production), Render |
+| **Core Backend** | `Python 3.10+`, `Flask`, `Flask-SQLAlchemy`, `Flask-Login`, `Eventlet`, `Gunicorn` |
+| **Real-Time & Jobs** | `Flask-SocketIO`, `APScheduler` |
+| **Security & Auth** | `Flask-WTF`, `Werkzeug Security`, `Authlib` (Google OAuth 2.0), `ProxyFix` |
+| **Frontend & UI** | `Jinja2`, `Vanilla ES6+`, `CSS Variables` (Light/Dark sync), `SortableJS`, `Chart.js`, `FullCalendar v6`, `Canvas Confetti` |
+| **Exports & Mail** | `FPDF`, `csv`, `smtplib` (Gmail TLS) |
 
 ---
 
-## Security Architecture
+## API Contract
 
-- **CSRF Protection:** All `POST` forms and JSON `fetch()` endpoints enforce server-side `Flask-WTF` CSRF tokens (`csrf_token` & `X-CSRFToken`).
-- **XSS Mitigation:** Client-side rendering of user comments, sub-tasks, collaborator names, and leaderboard entries passes through strict HTML escaping (`escapeHTML`).
-- **Scoped WebSocket Rooms:** Real-time board updates and chat broadcasts emit exclusively to private per-user rooms (`user_<id>`) for the task owner and invited collaborators.
-- **Hardened Cookies & Headers:** `HttpOnly`, `SameSite=Lax`, production `Secure` cookies, plus `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, and `Referrer-Policy`.
-- **Safe File Handling:** Strict filename sanitization (`secure_filename`), extension allowlist, and a `5 MB` upload cap (`MAX_CONTENT_LENGTH`).
+<details>
+<summary><strong>Explore REST Endpoints & JSON Payloads</strong></summary>
+<br />
+
+> [!TIP]
+> All `POST` JSON requests require an active session cookie and the `X-CSRFToken` header sourced from `<meta name="csrf-token">`.
+
+### Key Endpoints
+
+| Method | Endpoint | Auth / Role | Purpose |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/add` | Authenticated | Create new task in `Backlog` |
+| `POST` | `/update_status` | Owner / Collab | Move card across columns & return live board stats |
+| `POST` | `/delete/<tid>` | Owner Only | Permanently delete task & cascade children |
+| `POST` | `/share_task` | Owner Only | Add collaborator, emit WebSocket toast & send email |
+| `GET` | `/get_collaborators/<tid>` | Owner / Collab | List collaborators on a task |
+| `POST` | `/remove_collaborator/<tid>/<uid>` | Owner Only | Revoke collaborator access |
+| `GET` / `POST` | `/get_comments/<tid>` & `/add_comment/<tid>` | Owner / Collab | Fetch or broadcast live task chat messages |
+| `GET` / `POST` | `/api/leaderboard` & `/api/leaderboard/toggle` | Authenticated | Fetch Top 10 XP board or toggle opt-in consent |
+| `GET` | `/api/heatmap_data` | Authenticated | 120-day completion matrix + streak counters |
+| `GET` | `/api/calendar_events` | Authenticated | FullCalendar JSON feed |
+| `GET` | `/export` & `/export/pdf` | Authenticated | Download CSV backup or PDF summary report |
+
+### Sample Payloads
+
+**`POST /update_status` — Zero-Reload Board Response**
+```json
+// Request
+{
+  "task_id": 14,
+  "new_status": "Done"
+}
+
+// Response (200 OK)
+{
+  "success": true,
+  "progress": 75,
+  "counts": {
+    "Backlog": 1,
+    "To Do": 0,
+    "In Progress": 0,
+    "Done": 3
+  },
+  "xp": 50,
+  "badge": "Apprentice 🎖️"
+}
+```
+
+**`GET /api/leaderboard` — Opt-In Top 10 Ranking**
+```json
+{
+  "opted_in": true,
+  "leaderboard": [
+    {
+      "rank": 1,
+      "name": "Bhishmak",
+      "xp": 320,
+      "badge": "Elite 🥇",
+      "is_me": true
+    }
+  ]
+}
+```
+
+**`GET /api/heatmap_data` — 120-Day Streak Telemetry**
+```json
+{
+  "activities": {
+    "2026-12-19": 2,
+    "2026-12-20": 4
+  },
+  "current_streak": 6,
+  "longest_streak": 14,
+  "total_active_days": 38
+}
+```
+
+</details>
 
 ---
 
 ## Project Structure
 
+<details>
+<summary><strong>Inspect Repository Directory Tree</strong></summary>
+
 ```text
 myTaskapp/
-├── app.py                   # Core Flask server, models, APIs, Socket.IO & scheduler
-├── requirements.txt         # Python dependencies
-├── .gitignore               # Excludes .env, venv, local DBs & uploads
+├── app.py                        # Flask app, ORM models, Socket.IO rooms, CSRF & APScheduler
+├── requirements.txt              # Pinned Python dependencies
+├── .gitignore                    # Ignores .env, venv/, __pycache__/, instance/, *.db, uploads
 ├── screenshots/
-│   └── board-preview.png    # Workspace preview image for README
+│   ├── board-preview.png         # Main Kanban board hero screenshot
+│   ├── dashboard-preview.png     # Heatmap & Chart.js dashboard screenshot
+│   ├── calendar-preview.png      # FullCalendar schedule screenshot
+│   └── chat-preview.png          # Real-time task chat screenshot
 ├── static/
-│   ├── style.css            # Base stylesheet
-│   └── uploads/             # Uploaded profile pictures & task attachments
+│   ├── style.css                 # Base utility styles
+│   └── uploads/                  # Runtime directory for user avatars & task attachments
 └── templates/
-    ├── index.html           # Main Kanban board, modals & Leaderboard UI
-    ├── dashboard.html       # 120-day heatmap & Chart.js analytics
-    ├── calendar.html        # FullCalendar schedule view
-    ├── chat.html            # Full-screen WebSocket task chat room
-    ├── edit.html            # Dedicated task editor & attachment manager
-    ├── login.html           # Split-screen authentication & Google OAuth
-    ├── register.html        # Account creation page
-    ├── security.html        # Password management page
-    ├── about.html           # Interactive platform documentation
-    ├── analytics.html       # Supplemental analytics view
-    └── base.html            # Shared alert layout
+    ├── index.html                # Main Kanban board, modals, Share UI & Top 10 Leaderboard
+    ├── dashboard.html            # 120-day heatmap & 3 interactive Chart.js visualizations
+    ├── calendar.html             # FullCalendar Month / Week / List view
+    ├── chat.html                 # Dedicated full-screen WebSocket chat room
+    ├── edit.html                 # Full task editor & attachment manager
+    ├── about.html                # Interactive SaaS user guide with search & scrollspy
+    ├── login.html                # Split-screen login + Google OAuth 2.0
+    ├── register.html             # Matching dark-gold account registration
+    ├── security.html             # Theme-synced password management page
+    ├── analytics.html            # Supplemental analytics view
+    └── base.html                 # Shared alert template
 ```
+
+</details>
 
 ---
 
-## Local Development Setup
+## Quick Start
 
-### 1. Clone the Repository
+### 1. Clone & Set Up Environment
+
 ```bash
 git clone [https://github.com/](https://github.com/)<your-username>/<your-repo-name>.git
 cd <your-repo-name>
 ```
 
-### 2. Create & Activate a Virtual Environment
-
 **Windows (PowerShell):**
 ```powershell
 python -m venv venv
 .\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 **macOS / Linux:**
 ```bash
 python3 -m venv venv
 source venv/bin/activate
+pip install -r requirements.txt
 ```
 
-### 3. Install Dependencies
-```bash
-python -m pip install -r requirements.txt
-```
+### 2. Configure Environment Variables
 
-### 4. Configure Environment Variables
-Create a `.env` file in the root directory:
+Create a `.env` file in the project root:
 
-```env
-FLASK_SECRET_KEY=replace-with-a-strong-random-secret
-DATABASE_URL=sqlite:///taskpro_live_production.db
+| Variable | Required | Default | Description |
+| :--- | :---: | :--- | :--- |
+| `FLASK_SECRET_KEY` | **Yes (Prod)** | Dev fallback | Cryptographic key for sessions & CSRF tokens |
+| `DATABASE_URL` | Optional | `sqlite:///taskpro_live_production.db` | PostgreSQL URI in production (`postgres://` auto-normalized) |
+| `GOOGLE_ID` | Optional | `None` | Google Cloud OAuth 2.0 Client ID |
+| `GOOGLE_SECRET` | Optional | `None` | Google Cloud OAuth 2.0 Client Secret |
+| `SYSTEM_EMAIL` | Optional | `None` | Gmail address for share alerts & 8:00 AM daily agenda |
+| `SYSTEM_APP_PASSWORD` | Optional | `None` | 16-character Gmail App Password |
+| `PORT` | Optional | `5000` | Server port (auto-falls back to `PORT + 1` if busy locally) |
 
-# Optional: Google OAuth 2.0
-GOOGLE_ID=your-google-oauth-client-id
-GOOGLE_SECRET=your-google-oauth-client-secret
+### 3. Launch Locally
 
-# Optional: Gmail SMTP for Share Alerts & 8:00 AM Briefings
-SYSTEM_EMAIL=your-email@gmail.com
-SYSTEM_APP_PASSWORD=your-16-char-gmail-app-password
-```
-
-### 5. Run the Server
 ```bash
 python app.py
 ```
 
-The server starts at **`http://127.0.0.1:5000`** (automatically falling back to port `5001` if `5000` is busy).
-
----
-
-## Key API Endpoints
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/add` | Create a new task in Backlog |
-| `POST` | `/update_status` | Move task across columns & return live XP, progress, and counts |
-| `POST` | `/delete/<tid>` | Permanently delete a task (owner only) |
-| `POST` | `/share_task` | Add collaborator, emit WebSocket toast & send email alert |
-| `GET` | `/get_comments/<tid>` | Fetch chronological task discussion messages |
-| `POST` | `/add_comment/<tid>` | Post message & broadcast to task participants |
-| `GET` | `/api/leaderboard` | Return opt-in status and Top 10 XP rankings |
-| `POST` | `/api/leaderboard/toggle` | Join or leave the public Top 10 Leaderboard |
-| `GET` | `/api/heatmap_data` | Fetch 120-day completion heatmap & streak metrics |
-| `GET` | `/api/calendar_events` | Fetch FullCalendar-formatted due dates |
-| `GET` | `/export` & `/export/pdf` | Export board tasks as CSV or PDF |
+Open **`http://127.0.0.1:5000`** in your browser.
 
 ---
 
 ## Deployment on Render
 
-1. Push your repository to GitHub (ensuring `.env`, `venv/`, and `*.db` are excluded via `.gitignore`).
-2. Create a new **Web Service** on [Render](https://render.com) connected to your repository.
-3. Configure the build and start commands:
+1. Connect your GitHub repository to a new **Render Web Service**.
+2. Set the build and production start commands (Eventlet worker is required for Flask-SocketIO):
    - **Build Command:** `pip install -r requirements.txt`
    - **Start Command:** `gunicorn --worker-class eventlet -w 1 app:app`
-4. Add all environment variables (`FLASK_SECRET_KEY`, `DATABASE_URL`, `GOOGLE_ID`, `GOOGLE_SECRET`, `SYSTEM_EMAIL`, `SYSTEM_APP_PASSWORD`) in the Render dashboard.
-5. In Google Cloud Console, add your production OAuth redirect URI:
+3. Add all production keys (`FLASK_SECRET_KEY`, `DATABASE_URL`, `GOOGLE_ID`, `GOOGLE_SECRET`, `SYSTEM_EMAIL`, `SYSTEM_APP_PASSWORD`) under **Environment**.
+4. Whitelist your production callback URL in **Google Cloud Console**:
    ```text
    [https://my-task-app-hens.onrender.com/login/google/authorize](https://my-task-app-hens.onrender.com/login/google/authorize)
    ```
 
+> [!CAUTION]
+> Render's free-tier filesystem is ephemeral. Local files saved inside `static/uploads/` reset on redeploy—for permanent media storage in production, connect an object store such as Cloudinary or AWS S3.
+
 ---
 
-## License
+## Roadmap
 
-This project is open-source and available under the **MIT License**.
+- [x] Zero-reload Kanban board with SortableJS & optimistic UI sync
+- [x] Global CSRF protection (`Flask-WTF`), XSS escaping & private Socket.IO rooms
+- [x] Task sharing with role-based permissions & real-time task chat rooms
+- [x] Opt-in Top 10 XP Leaderboard & 120-day consistency heatmap
+- [ ] Cloudinary / S3 integration for persistent cloud file attachments
+- [ ] Built-in Pomodoro focus timer linked to active tasks
+- [ ] Unicode / Emoji-safe PDF export engine
+- [ ] Recurring daily & weekly task templates
+
+---
+
+<div align="center">
+
+If you find **TaskPro Elite** useful, consider giving the repository a **Star**!
+
+[![Open Live App](https://img.shields.io/badge/Try%20TaskPro%20Elite%20Now-5E716A?style=for-the-badge&logo=rocket&logoColor=white)](https://my-task-app-hens.onrender.com)
+
+<sub>Released under the <a href="LICENSE">MIT License</a>.</sub>
+
+</div>
