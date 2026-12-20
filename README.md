@@ -35,7 +35,7 @@
 <br />
 
 <a href="https://my-task-app-hens.onrender.com" target="_blank">
-  <img src="screenshot/board-preview.svg" alt="TaskPro Elite — Main Kanban Workspace" width="100%" />
+  <img src="https://cdn.jsdelivr.net/gh/bhishmak529-sys/my-task-app@main/screenshot/board-preview.svg" alt="TaskPro Elite — Main Kanban Workspace" width="100%" />
 </a>
 
 <sub><em>TaskPro Elite Workspace — Zero-reload Kanban board, live XP rank badge, quick filtering, and unified Light/Dark theme engine.</em></sub>
@@ -46,7 +46,7 @@
 
 > [!IMPORTANT]
 > **Live Production Deployment:** Experience the full application at **[https://my-task-app-hens.onrender.com](https://my-task-app-hens.onrender.com)** using email registration or one-click **Google OAuth 2.0**.
-> *(Hosted on Render's free tier — initial cold start may take 30–50 seconds after periods of inactivity.)*
+> *(Hosted on Render's free tier — initial cold start may take roughly 30–50 seconds after periods of inactivity.)*
 
 ---
 
@@ -60,7 +60,7 @@ Most personal to-do apps are either bloated enterprise tools or static CRUD list
 | Broadcasts socket events to all connected clients | **Private per-user Socket.IO rooms** (`user_<id>`) isolate updates strictly to task participants |
 | Static chronological task lists | **Urgency scoring engine** automatically surfaces overdue and due-soon tasks to the top |
 | Public user lists by default | **Consent-first Top 10 Leaderboard** — users explicitly opt in or leave anytime |
-| Isolated task cards | **Task-scoped attachments, checklists, live chat rooms, CSV/PDF reports & 8:00 AM email briefings** |
+| Isolated task cards | **Task-scoped attachments, checklists, live chat rooms, CSV/PDF reports & daily email briefings** |
 
 ---
 
@@ -74,24 +74,24 @@ Most personal to-do apps are either bloated enterprise tools or static CRUD list
   <tr>
     <td width="50%" align="center">
       <strong>Agile Kanban &amp; Zero-Reload Board</strong><br /><br />
-      <img src="screenshot/board-preview.svg" alt="Kanban Board" width="100%" />
+      <img src="https://cdn.jsdelivr.net/gh/bhishmak529-sys/my-task-app@main/screenshot/board-preview.svg" alt="Kanban Board" width="100%" />
       <br /><sub>Drag-and-drop columns, overdue alerts, live search, and instant XP sync</sub>
     </td>
     <td width="50%" align="center">
       <strong>120-Day Heatmap &amp; Analytics Dashboard</strong><br /><br />
-      <img src="screenshot/dashboard-preview.svg" alt="Analytics Dashboard" width="100%" />
+      <img src="https://cdn.jsdelivr.net/gh/bhishmak529-sys/my-task-app@main/screenshot/dashboard-preview.svg" alt="Analytics Dashboard" width="100%" />
       <br /><sub>GitHub-style streak matrix with Status, Priority, and Category Chart.js graphs</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
       <strong>Interactive FullCalendar Schedule</strong><br /><br />
-      <img src="screenshot/calendar-preview.svg" alt="Calendar View" width="100%" />
+      <img src="https://cdn.jsdelivr.net/gh/bhishmak529-sys/my-task-app@main/screenshot/calendar-preview.svg" alt="Calendar View" width="100%" />
       <br /><sub>Month, Week &amp; List views with color-coded deadlines</sub>
     </td>
     <td width="50%" align="center">
       <strong>Dedicated Real-Time Task Chat</strong><br /><br />
-      <img src="screenshot/chat-preview.svg" alt="Real-Time Chat" width="100%" />
+      <img src="https://cdn.jsdelivr.net/gh/bhishmak529-sys/my-task-app@main/screenshot/chat-preview.svg" alt="Real-Time Chat" width="100%" />
       <br /><sub>Private WebSocket chat rooms scoped to task owners and collaborators</sub>
     </td>
   </tr>
@@ -137,7 +137,7 @@ Most personal to-do apps are either bloated enterprise tools or static CRUD list
       <ul>
         <li>120-day completion heatmap tracking <strong>Current Streak</strong>, <strong>Longest Streak</strong>, and <strong>Active Days</strong>.</li>
         <li>One-click <strong>CSV backup</strong> and print-ready <strong>PDF report</strong> exports.</li>
-        <li>Automated <strong>8:00 AM IST Daily Agenda</strong> emails via <code>APScheduler</code> for tasks due today.</li>
+        <li>Automated <strong>8:00 AM Daily Agenda</strong> emails via <code>APScheduler</code> (matching due dates in IST).</li>
         <li>Multi-file uploads (up to <code>5 MB</code>) with horizontal gallery &amp; full-screen image lightbox.</li>
       </ul>
     </td>
@@ -188,7 +188,7 @@ flowchart TB
         Auth["Flask-Login + Authlib<br/>Google OAuth 2.0"]
         API["REST Endpoints & Board Engine"]
         RT["Flask-SocketIO<br/>Private Room Router: user_&lt;id&gt;"]
-        Job["APScheduler Cron<br/>08:00 AM IST Briefing"]
+        Job["APScheduler Cron<br/>08:00 Daily Briefing"]
     end
 
     subgraph Data["Persistence & External Services"]
@@ -205,7 +205,7 @@ flowchart TB
     API --> RT
     API -. "Background Task" .-> SMTP
     Job --> DB
-    Job -. "08:00 AM Daily" .-> SMTP
+    Job -. "08:00 Daily" .-> SMTP
 ```
 
 ### Real-Time Event Flow (Zero-Reload Sync & Scoped Rooms)
@@ -302,7 +302,7 @@ erDiagram
 ```
 
 > [!NOTE]
-> On startup, `app.py` executes `db.create_all()` alongside a safe idempotent `ALTER TABLE` check for `leaderboard_opted_in`, ensuring seamless upgrades on existing SQLite and PostgreSQL databases without manual migrations.
+> On startup, `app.py` executes `db.create_all()` alongside a safe idempotent `ALTER TABLE` check for `leaderboard_opted_in`, enabling upgrades on existing SQLite and PostgreSQL databases without manual migrations.
 
 </details>
 
