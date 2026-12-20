@@ -3,315 +3,1543 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Platform Documentation - TaskPro Elite</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Auto-detect saved theme from Home page -->
+    <title>Documentation — TaskPro Elite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
     <script>
-        const currentTheme = localStorage.getItem('taskpro_theme') || 'light';
-        document.documentElement.setAttribute('data-theme', currentTheme);
+        (function () {
+            const saved = localStorage.getItem('taskpro_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+        })();
     </script>
 
     <style>
         :root {
-            --bg-body: #F5FEFF;
-            --bg-card: #FFFFFF;
-            --bg-accordion: rgba(170, 192, 225, 0.15);
-            --bg-accordion-hover: rgba(170, 192, 225, 0.25);
-            --border-subtle: rgba(170, 192, 225, 0.4);
-            --text-primary: #0E2F76;
-            --text-secondary: rgba(14, 47, 118, 0.85);
-            --accent-btn: #AAC0E1;
-            --accent-btn-text: #0E2F76;
-            --accordion-active-bg: #0E2F76;
-            --accordion-active-text: #F5FEFF;
-            --card-shadow: 0 10px 30px rgba(14, 47, 118, 0.05);
+            --bg-canvas: #ECEAE4;
+            --bg-surface: #FFFFFF;
+            --bg-subtle: #F5F3EE;
+            --bg-sand: #DCCFBA;
+            --border: rgba(94, 113, 106, 0.22);
+            --border-strong: rgba(94, 113, 106, 0.38);
+            --text-primary: #262626;
+            --text-secondary: #525856;
+            --text-muted: #737B78;
+            --brand-primary: #5E716A;
+            --brand-accent: #A0785D;
+            --brand-accent-soft: rgba(160, 120, 93, 0.12);
+            --brand-primary-soft: rgba(94, 113, 106, 0.11);
+            --status-green: #1F7A5A;
+            --status-amber: #B45309;
+            --status-red: #B91C1C;
+            --shadow-sm: 0 1px 2px rgba(38, 38, 38, 0.04);
+            --shadow-md: 0 8px 24px rgba(38, 38, 38, 0.06);
+            --nav-bg: rgba(236, 234, 228, 0.86);
         }
 
         [data-theme="dark"] {
-            --bg-body: #0B0F19;
-            --bg-card: #111827;
-            --bg-accordion: rgba(255, 255, 255, 0.03);
-            --bg-accordion-hover: rgba(255, 255, 255, 0.06);
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --text-primary: #F3F4F6;
-            --text-secondary: #9CA3AF;
-            --accent-btn: #1F2937;
-            --accent-btn-text: #F3F4F6;
-            --accordion-active-bg: #1F2937;
-            --accordion-active-text: #FFFFFF;
-            --card-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.5);
+            --bg-canvas: #0B0F19;
+            --bg-surface: #111827;
+            --bg-subtle: #161F30;
+            --bg-sand: #1E293B;
+            --border: rgba(148, 163, 184, 0.14);
+            --border-strong: rgba(148, 163, 184, 0.28);
+            --text-primary: #F8FAFC;
+            --text-secondary: #CBD5E1;
+            --text-muted: #94A3B8;
+            --brand-primary: #94A3B8;
+            --brand-accent: #818CF8;
+            --brand-accent-soft: rgba(129, 140, 248, 0.14);
+            --brand-primary-soft: rgba(148, 163, 184, 0.12);
+            --status-green: #34D399;
+            --status-amber: #FBBF24;
+            --status-red: #F87171;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+            --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+            --nav-bg: rgba(11, 15, 25, 0.86);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 84px;
         }
 
         body {
-            background-color: var(--bg-body);
-            color: var(--text-primary);
-            font-family: 'Inter', sans-serif;
             margin: 0;
-            padding: 40px 20px;
-            display: flex;
-            justify-content: center;
-            transition: background-color 0.3s ease, color 0.3s ease;
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 15px;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
-        .container {
-            max-width: 900px;
-            width: 100%;
+        /* Reading Progress Hairline */
+        .read-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            width: 0%;
+            background: var(--brand-accent);
+            z-index: 1000;
+            transition: width 0.08s linear;
         }
 
-        .header {
+        /* Sticky Top Header */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            background: var(--nav-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .topbar-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 12px 24px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
+            justify-content: space-between;
+            gap: 16px;
         }
 
-        .header h1 {
-            margin: 0;
-            font-size: 28px;
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .brand-mark {
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            background: var(--brand-primary);
+            color: #FFFFFF;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        [data-theme="dark"] .brand-mark {
+            background: var(--brand-accent);
+            color: #0B0F19;
+        }
+
+        .brand-crumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .brand-name {
+            font-family: 'Playfair Display', serif;
             font-weight: 700;
+            font-size: 17px;
             color: var(--text-primary);
-        }
-
-        .back-btn {
-            background-color: var(--accent-btn);
-            color: var(--accent-btn-text);
-            padding: 10px 20px;
-            border-radius: 8px;
             text-decoration: none;
-            font-weight: 600;
-            font-size: 14px;
-            transition: 0.3s;
-            border: 1px solid var(--border-subtle);
         }
 
-        .back-btn:hover {
-            opacity: 0.85;
+        .crumb-sep {
+            color: var(--text-muted);
+            font-size: 13px;
         }
 
-        .welcome-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-left: 6px solid #6366F1;
-            border-radius: 12px;
-            padding: 30px;
-            margin-bottom: 40px;
-            box-shadow: var(--card-shadow);
+        .crumb-page {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 13.5px;
         }
 
-        .welcome-card h2 {
-            color: var(--text-primary);
-            font-size: 22px;
-            margin-top: 0;
-            margin-bottom: 15px;
-        }
-
-        .welcome-card p {
-            line-height: 1.7;
-            color: var(--text-secondary);
-            font-size: 14px;
-            margin: 0;
-        }
-
-        .section-title {
-            font-size: 20px;
-            font-weight: 700;
-            margin-bottom: 20px;
+        .topbar-controls {
             display: flex;
             align-items: center;
             gap: 10px;
-            color: var(--text-primary);
         }
 
-        .accordion-item {
-            margin-bottom: 15px;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: var(--card-shadow);
-            border: 1px solid var(--border-subtle);
-            background: var(--bg-accordion); 
-            transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .accordion-item.active {
-            background: var(--accordion-active-bg);
-            border-color: #6366F1;
-        }
-
-        .accordion-header {
-            padding: 20px;
-            font-weight: 600;
-            font-size: 15px;
+        .doc-search-wrap {
+            position: relative;
             display: flex;
             align-items: center;
-            gap: 15px;
-            cursor: pointer;
+        }
+
+        .doc-search-icon {
+            position: absolute;
+            left: 11px;
+            color: var(--text-muted);
+            pointer-events: none;
+            display: flex;
+        }
+
+        .doc-search {
+            width: 240px;
+            height: 36px;
+            padding: 0 36px 0 34px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-surface);
             color: var(--text-primary);
-            transition: color 0.3s ease, background 0.3s ease;
-            user-select: none;
+            font-family: inherit;
+            font-size: 13.5px;
+            outline: none;
+            transition: border-color 0.2s, width 0.2s, box-shadow 0.2s;
         }
 
-        .accordion-header:hover {
-            background: var(--bg-accordion-hover);
+        .doc-search:focus {
+            border-color: var(--brand-accent);
+            box-shadow: 0 0 0 3px var(--brand-accent-soft);
+            width: 280px;
         }
 
-        .accordion-item.active .accordion-header {
-            color: var(--accordion-active-text);
-            background: transparent;
-            border-bottom: 1px solid var(--border-subtle);
+        .doc-search::placeholder {
+            color: var(--text-muted);
         }
 
-        .accordion-content {
-            max-height: 0;
-            opacity: 0;
-            overflow: hidden;
-            padding: 0 20px;
-            background: rgba(0, 0, 0, 0.08);
-            transition: max-height 0.4s ease-in-out, opacity 0.4s ease-in-out, padding 0.4s ease-in-out;
+        .kbd-hint {
+            position: absolute;
+            right: 9px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 1px 6px;
+            pointer-events: none;
         }
 
-        .accordion-item.active .accordion-content {
-            max-height: 800px;
-            opacity: 1;
-            padding: 20px 20px 25px 20px;
+        .btn-ui {
+            height: 36px;
+            padding: 0 13px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+            white-space: nowrap;
         }
 
-        .accordion-content p {
+        .btn-ui:hover {
+            border-color: var(--border-strong);
+            background: var(--bg-subtle);
+        }
+
+        .btn-ui-primary {
+            background: var(--brand-primary);
+            border-color: var(--brand-primary);
+            color: #FFFFFF;
+        }
+
+        .btn-ui-primary:hover {
+            background: var(--brand-accent);
+            border-color: var(--brand-accent);
+            color: #FFFFFF;
+        }
+
+        [data-theme="dark"] .btn-ui-primary {
+            background: var(--brand-accent);
+            border-color: var(--brand-accent);
+            color: #0B0F19;
+        }
+
+        [data-theme="dark"] .btn-ui-primary:hover {
+            opacity: 0.9;
+        }
+
+        /* Page Shell */
+        .doc-shell {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 36px 24px 80px;
+            display: grid;
+            grid-template-columns: 230px minmax(0, 1fr);
+            gap: 48px;
+            align-items: start;
+        }
+
+        /* Sticky Sidebar Table of Contents */
+        .toc-sidebar {
+            position: sticky;
+            top: 84px;
+            max-height: calc(100vh - 104px);
+            overflow-y: auto;
+            padding-right: 12px;
+        }
+
+        .toc-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin: 0 0 12px 12px;
+        }
+
+        .toc-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            border-left: 1px solid var(--border);
+        }
+
+        .toc-link {
+            display: block;
+            padding: 7px 12px;
+            margin-left: -1px;
+            border-left: 2px solid transparent;
             color: var(--text-secondary);
-            margin-top: 0;
-            line-height: 1.6;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .toc-link:hover {
+            color: var(--text-primary);
+            background: var(--brand-primary-soft);
+        }
+
+        .toc-link.active {
+            color: var(--brand-accent);
+            border-left-color: var(--brand-accent);
+            font-weight: 600;
+            background: var(--brand-accent-soft);
+        }
+
+        .toc-meta {
+            margin-top: 24px;
+            padding: 14px;
+            border-radius: 10px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .toc-meta strong {
+            display: block;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+
+        .toc-meta a {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 8px;
+            color: var(--brand-accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .toc-meta a:hover {
+            text-decoration: underline;
+        }
+
+        /* Main Content Area */
+        .doc-main {
+            min-width: 0;
+        }
+
+        /* Hero Introduction */
+        .doc-hero {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 36px 38px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 32px;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--brand-accent);
+            background: var(--brand-accent-soft);
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .doc-hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(28px, 3.2vw, 38px);
+            line-height: 1.18;
+            letter-spacing: -0.015em;
+            margin: 0 0 14px;
+            color: var(--text-primary);
+        }
+
+        .doc-hero p {
+            margin: 0;
+            font-size: 15.5px;
+            color: var(--text-secondary);
+            max-width: 68ch;
+        }
+
+        .quick-facts {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 26px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .fact-item {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 13px 15px;
+        }
+
+        .fact-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .fact-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Documentation Sections */
+        .doc-section {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 32px 36px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .section-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: var(--brand-primary-soft);
+            color: var(--brand-primary);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        [data-theme="dark"] .section-icon {
+            background: var(--brand-accent-soft);
+            color: var(--brand-accent);
+        }
+
+        .doc-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 23px;
+            font-weight: 700;
+            margin: 0;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+
+        .section-lead {
+            color: var(--text-secondary);
+            margin: 0 0 22px;
+            font-size: 14.5px;
+            max-width: 72ch;
+        }
+
+        /* Workflow Steps */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .step-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .step-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--brand-accent);
+            margin-bottom: 8px;
+        }
+
+        .step-card h3 {
+            font-size: 15px;
+            font-weight: 600;
+            margin: 0 0 6px;
+            color: var(--text-primary);
+        }
+
+        .step-card p {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        /* Stage Flow Diagram */
+        .stage-flow {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .stage-pill {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--brand-primary);
+            border-radius: 9px;
+            padding: 14px;
+        }
+
+        .stage-pill.stage-done {
+            border-top-color: var(--status-green);
+        }
+
+        .stage-pill strong {
+            display: block;
+            font-size: 13.5px;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .stage-pill span {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            line-height: 1.45;
+            display: block;
+        }
+
+        /* Two-column Feature Cards */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .feature-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 14.5px;
+            font-weight: 600;
+            margin: 0 0 6px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .feature-card p {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        .tag-mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 2px 7px;
+            white-space: nowrap;
+        }
+
+        /* Callout Box */
+        .callout {
+            margin-top: 18px;
+            padding: 14px 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--brand-accent);
+            background: var(--brand-accent-soft);
+            font-size: 13.5px;
+            color: var(--text-primary);
+        }
+
+        .callout strong {
+            font-weight: 600;
+        }
+
+        /* Clean Data Table */
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-top: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+            text-align: left;
+        }
+
+        thead th {
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 11px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody td:first-child {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .mono-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            color: var(--text-primary);
+        }
+
+        .badge-dot {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Permissions Matrix Badges */
+        .perm-yes {
+            color: var(--status-green);
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+        }
+
+        .perm-no {
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+        }
+
+        /* Specs List */
+        .spec-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 10px;
+        }
+
+        .spec-list li {
+            display: grid;
+            grid-template-columns: 18px 1fr;
+            gap: 10px;
+            align-items: start;
             font-size: 14px;
-            margin-bottom: 15px;
+            color: var(--text-secondary);
         }
 
-        .check-list { list-style: none; padding: 0; margin: 0; }
-        .check-list li { 
-            color: var(--text-primary); 
-            margin-bottom: 15px; 
-            font-size: 13.5px; 
-            display: flex; 
-            align-items: flex-start; 
-            gap: 10px; 
-            line-height: 1.5; 
-        }
-        
-        .accordion-item.active .check-list li {
-            color: var(--accordion-active-text);
+        .spec-check {
+            color: var(--brand-accent);
+            margin-top: 3px;
         }
 
-        .check-list li span { color: #6366F1; font-weight: bold; font-size: 16px; }
-
-        .toggle-icon {
-            margin-left: auto;
-            transition: transform 0.3s ease;
-            font-size: 18px;
+        .spec-list strong {
+            color: var(--text-primary);
         }
-        .accordion-item.active .toggle-icon {
+
+        /* FAQ Accordion */
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .faq-item {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-subtle);
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .faq-item.open {
+            border-color: var(--brand-accent);
+            background: var(--bg-surface);
+        }
+
+        .faq-trigger {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .faq-chevron {
+            color: var(--text-muted);
+            transition: transform 0.22s ease;
+            flex-shrink: 0;
+        }
+
+        .faq-item.open .faq-chevron {
             transform: rotate(180deg);
+            color: var(--brand-accent);
+        }
+
+        .faq-panel {
+            display: none;
+            padding: 0 18px 16px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .faq-item.open .faq-panel {
+            display: block;
+        }
+
+        /* Empty Search State */
+        .empty-search {
+            display: none;
+            text-align: center;
+            padding: 48px 24px;
+            background: var(--bg-surface);
+            border: 1px dashed var(--border-strong);
+            border-radius: 14px;
+            margin-bottom: 24px;
+        }
+
+        .empty-search h3 {
+            margin: 0 0 6px;
+            font-size: 16px;
+        }
+
+        .empty-search p {
+            margin: 0 0 16px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        .doc-footer {
+            margin-top: 32px;
+            padding-top: 22px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .footer-links a:hover {
+            color: var(--brand-accent);
+        }
+
+        .is-hidden {
+            display: none !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 980px) {
+            .doc-shell {
+                grid-template-columns: 1fr;
+                gap: 24px;
+                padding-top: 24px;
+            }
+            .toc-sidebar {
+                display: none;
+            }
+            .quick-facts {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .stage-flow {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 680px) {
+            .topbar-inner {
+                padding: 10px 16px;
+                flex-wrap: wrap;
+            }
+            .doc-search-wrap {
+                order: 3;
+                width: 100%;
+            }
+            .doc-search, .doc-search:focus {
+                width: 100%;
+            }
+            .doc-hero, .doc-section {
+                padding: 24px 20px;
+            }
+            .steps-grid, .feature-grid, .stage-flow {
+                grid-template-columns: 1fr;
+            }
+            .crumb-sep, .crumb-page {
+                display: none;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>Platform Documentation</h1>
-            <a href="/" class="back-btn">← Back to Workspace</a>
-        </div>
+    <div class="read-progress" id="readProgress"></div>
 
-        <div class="welcome-card">
-            <h2>Welcome to TaskPro Elite</h2>
-            <p>TaskPro Elite is a highly optimized, real-time productivity workspace designed for professionals and students. Engineered to streamline your workflow, it combines agile Kanban methodologies with seamless cloud synchronization, ensuring you never miss a deadline.</p>
-        </div>
-
-        <div class="section-title">
-            📖 Comprehensive User Guide
-        </div>
-
-        <div class="accordion-item active">
-            <div class="accordion-header" onclick="toggleAccordion(this)">
-                🚀 1. Agile Kanban Workspace
-                <span class="toggle-icon">⌄</span>
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand-group">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                </div>
+                <div class="brand-crumb">
+                    <a href="/" class="brand-name">TaskPro Elite</a>
+                    <span class="crumb-sep">/</span>
+                    <span class="crumb-page">User Guide</span>
+                </div>
             </div>
-            <div class="accordion-content">
-                <p>The core of TaskPro Elite is built around an intuitive Kanban board.</p>
-                <ul class="check-list">
-                    <li><span>✓</span> <div><strong>Task Lifecycle:</strong> New entries default to the Backlog. Move cards across To Do, In Progress, and Done stages.</div></li>
-                    <li><span>✓</span> <div><strong>Smart Filtering:</strong> Filter your workspace by Category or Priority levels directly from the top bar.</div></li>
-                    <li><span>✓</span> <div><strong>Visual Indicators:</strong> Cards automatically highlight when critical deadlines approach.</div></li>
+
+            <div class="topbar-controls">
+                <div class="doc-search-wrap">
+                    <span class="doc-search-icon" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </span>
+                    <input type="search" id="docSearch" class="doc-search" placeholder="Search documentation..." autocomplete="off" aria-label="Search documentation">
+                    <span class="kbd-hint">/</span>
+                </div>
+
+                <button type="button" class="btn-ui" id="themeToggle" aria-label="Toggle color theme">
+                    <span id="themeIcon" aria-hidden="true"></span>
+                    <span id="themeLabel">Dark</span>
+                </button>
+
+                <a href="/" class="btn-ui btn-ui-primary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    Workspace
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="doc-shell">
+        <!-- Sticky Left Sidebar -->
+        <aside class="toc-sidebar" aria-label="Table of contents">
+            <p class="toc-label">On this page</p>
+            <ul class="toc-list" id="tocList">
+                <li><a href="#getting-started" class="toc-link active">Getting Started</a></li>
+                <li><a href="#kanban-board" class="toc-link">Kanban Board &amp; Sorting</a></li>
+                <li><a href="#task-details" class="toc-link">Notes, Checklists &amp; Files</a></li>
+                <li><a href="#collaboration" class="toc-link">Sharing &amp; Live Chat</a></li>
+                <li><a href="#xp-leaderboard" class="toc-link">XP, Ranks &amp; Leaderboard</a></li>
+                <li><a href="#analytics-calendar" class="toc-link">Dashboard &amp; Calendar</a></li>
+                <li><a href="#exports-alerts" class="toc-link">Exports &amp; Daily Briefing</a></li>
+                <li><a href="#security" class="toc-link">Security &amp; Privacy</a></li>
+                <li><a href="#faq" class="toc-link">Common Questions</a></li>
+            </ul>
+
+            <div class="toc-meta">
+                <strong>Quick Shortcuts</strong>
+                Jump straight into any view from your workspace header.
+                <div><a href="/dashboard">Open Dashboard &rarr;</a></div>
+                <div><a href="/calendar">Open Calendar &rarr;</a></div>
+            </div>
+        </aside>
+
+        <!-- Main Reading Column -->
+        <main class="doc-main">
+            <!-- Hero -->
+            <section class="doc-hero">
+                <div class="hero-eyebrow">Platform Guide &amp; Reference</div>
+                <h1>How TaskPro Elite Works</h1>
+                <p>
+                    TaskPro Elite is a real-time task workspace built to keep personal projects, study schedules, and team deliverables organized in one place. This guide explains every tool on the site in plain language—from moving cards on the board to collaborating live, tracking streaks, and exporting reports.
+                </p>
+
+                <div class="quick-facts">
+                    <div class="fact-item">
+                        <div class="fact-value">4 Stages</div>
+                        <div class="fact-label">Backlog to Done flow</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-value">+10 XP</div>
+                        <div class="fact-label">Earned per finished task</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-value">120 Days</div>
+                        <div class="fact-label">Streak &amp; activity heatmap</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-value">CSV &amp; PDF</div>
+                        <div class="fact-label">One-click board exports</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Empty Search Notice -->
+            <div class="empty-search" id="emptySearch">
+                <h3>No matching sections found</h3>
+                <p>Try searching for terms like "leaderboard", "attachments", "chat", "PDF", or "password".</p>
+                <button type="button" class="btn-ui" id="resetSearchBtn">Clear Search</button>
+            </div>
+
+            <!-- 1. Getting Started -->
+            <section class="doc-section" id="getting-started" data-doc-section>
+                <div class="section-head">
+                    <div class="section-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polygon points="10 8 16 12 10 16 10 8"></polygon>
+                        </svg>
+                    </div>
+                    <h2>Getting Started in 60 Seconds</h2>
+                </div>
+                <p class="section-lead">
+                    You do not need any setup to start using your workspace. Sign in with an email and password or use Google Sign-In, then follow three simple steps.
+                </p>
+
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-num">STEP 01</div>
+                        <h3>Add a task</h3>
+                        <p>Type what needs to be done in the quick-add bar, pick a due date, choose a category (Personal, Work, or Urgent) and priority, then click <strong>+ Add to Backlog</strong>.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">STEP 02</div>
+                        <h3>Track progress live</h3>
+                        <p>Drag any card across columns—or tap the quick <strong>Move</strong> button on mobile. Your progress bar, column counts, and XP update immediately without reloading the page.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">STEP 03</div>
+                        <h3>Open for deeper work</h3>
+                        <p>Click any task card to open its detail view. Add notes, break big goals into checklist sub-tasks, attach files, invite collaborators, or jump into live chat.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Kanban Board -->
+            <section class="doc-section" id="kanban-board" data-doc-section>
+                <div class="section-head">
+                    <div class="section-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                            <line x1="9" y1="3" x2="9" y2="21"></line>
+                            <line x1="15" y1="3" x2="15" y2="21"></line>
+                        </svg>
+                    </div>
+                    <h2>Kanban Board &amp; Smart Sorting</h2>
+                </div>
+                <p class="section-lead">
+                    Your workspace is organized into four sequential columns so you can see everything you plan to do, what is active right now, and what is finished.
+                </p>
+
+                <div class="stage-flow">
+                    <div class="stage-pill">
+                        <strong>1. Backlog</strong>
+                        <span>Default landing place for newly created tasks and upcoming ideas.</span>
+                    </div>
+                    <div class="stage-pill">
+                        <strong>2. To Do</strong>
+                        <span>Tasks you have committed to working on next.</span>
+                    </div>
+                    <div class="stage-pill">
+                        <strong>3. In Progress</strong>
+                        <span>Active tasks currently being worked on by you or your team.</span>
+                    </div>
+                    <div class="stage-pill stage-done">
+                        <strong>4. Done</strong>
+                        <span>Completed items. Moving a card here awards +10 XP and updates your streak.</span>
+                    </div>
+                </div>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>Automatic Urgency Sorting <span class="tag-mono">Auto</span></h3>
+                        <p>Tasks are automatically ordered by deadline urgency. Overdue items float to the top with a highlighted red-tinted border and warning badge so nothing slips past you.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Instant Search &amp; Filters <span class="tag-mono">Live</span></h3>
+                        <p>Type in the quick search box to filter visible cards instantaneously by title, category, priority, or date. Combine Category and Priority dropdowns for focused views.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Zero-Reload Updates <span class="tag-mono">Fast</span></h3>
+                        <p>Moving cards updates the overall completion percentage, column counters, and XP rank in place—no full-page flicker or lost scroll position.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Safe Cleanup &amp; Activity Log <span class="tag-mono">Last 20</span></h3>
+                        <p>Deleting a task or clicking <strong>Clear</strong> on the Done column always asks for confirmation first. Use the <strong>Activity</strong> button in the header to review your latest 20 actions with timestamps.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Task Details, Subtasks & Attachments -->
+            <section class="doc-section" id="task-details" data-doc-section>
+                <div class="section-head">
+                    <div class="section-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                        </svg>
+                    </div>
+                    <h2>Notes, Checklists &amp; File Attachments</h2>
+                </div>
+                <p class="section-lead">
+                    Clicking any card opens the Task Details workspace without leaving the board. Everything related to a task stays attached to that card.
+                </p>
+
+                <ul class="spec-list">
+                    <li>
+                        <span class="spec-check" aria-hidden="true">&#10003;</span>
+                        <div><strong>Detailed Notes:</strong> Write specs, links, or instructions in the description box and click <em>Save Details</em>. Notes persist cleanly across sessions and are included in CSV backups.</div>
+                    </li>
+                    <li>
+                        <span class="spec-check" aria-hidden="true">&#10003;</span>
+                        <div><strong>Sub-Task Checklists:</strong> Break large deliverables into smaller checkboxes. Add, check off, or remove sub-tasks in real time—completed items automatically strike through.</div>
+                    </li>
+                    <li>
+                        <span class="spec-check" aria-hidden="true">&#10003;</span>
+                        <div><strong>Multi-File Attachments:</strong> Upload multiple reference files at once from either the task modal or the Edit page. Supported formats include <span class="mono-val">PNG, JPG, JPEG, GIF, WEBP, PDF, TXT, DOCX</span> (up to <span class="mono-val">5 MB</span> per upload).</div>
+                    </li>
+                    <li>
+                        <span class="spec-check" aria-hidden="true">&#10003;</span>
+                        <div><strong>Gallery &amp; Lightbox Preview:</strong> Attached images render in a horizontal strip—click any thumbnail to inspect it full-screen, or open documents in a new tab.</div>
+                    </li>
                 </ul>
-            </div>
-        </div>
+            </section>
 
-        <div class="accordion-item">
-            <div class="accordion-header" onclick="toggleAccordion(this)">
-                📁 2. Task Architecture & Media
-                <span class="toggle-icon">⌄</span>
-            </div>
-            <div class="accordion-content">
-                <p>Attach vital resources directly to your tasks.</p>
-                <ul class="check-list">
-                    <li><span>✓</span> <div><strong>File Attachments:</strong> Upload images and documents directly into task cards.</div></li>
-                    <li><span>✓</span> <div><strong>Horizontal Gallery:</strong> View attachments smoothly in a sideways-scrolling horizontal gallery.</div></li>
-                </ul>
-            </div>
-        </div>
-        
-        <div class="accordion-item">
-            <div class="accordion-header" onclick="toggleAccordion(this)">
-                🤝 3. Real-Time Collaboration
-                <span class="toggle-icon">⌄</span>
-            </div>
-            <div class="accordion-content">
-                <p>Work seamlessly with collaborators using high-speed WebSockets.</p>
-                <ul class="check-list">
-                    <li><span>✓</span> <div><strong>Live Updates:</strong> Task movements sync instantly without refreshing the page.</div></li>
-                    <li><span>✓</span> <div><strong>Live Chat:</strong> Open any task to discuss details in a dedicated real-time chat room.</div></li>
-                </ul>
-            </div>
-        </div>
+            <!-- 4. Collaboration & Chat -->
+            <section class="doc-section" id="collaboration" data-doc-section>
+                <div class="section-head">
+                    <div class="section-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                    <h2>Real-Time Collaboration &amp; Live Chat</h2>
+                </div>
+                <p class="section-lead">
+                    Share individual tasks with teammates or friends instead of exposing your entire board. Collaborators appear directly inside the card and receive instant updates over WebSockets.
+                </p>
 
-        <div class="accordion-item">
-            <div class="accordion-header" onclick="toggleAccordion(this)">
-                📊 4. Data Export & Backups
-                <span class="toggle-icon">⌄</span>
-            </div>
-            <div class="accordion-content">
-                <p>Generate reports instantly for offline access.</p>
-                <ul class="check-list">
-                    <li><span>✓</span> <div><strong>PDF Export:</strong> Download a clean, print-ready PDF summary of your board.</div></li>
-                    <li><span>✓</span> <div><strong>CSV Backup:</strong> Export task data into spreadsheet formats anytime.</div></li>
-                </ul>
-            </div>
-        </div>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>Task Sharing &amp; Alerts</h3>
+                        <p>Open any task you own, enter a registered user's exact username or email under <strong>Share &amp; Collaborators</strong>, and click <strong>Share</strong>. They immediately receive an in-app notification toast and an email alert, and the card appears on their board marked <em>Shared</em>.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Inline &amp; Full-Screen Live Chat</h3>
+                        <p>Leave quick updates inside the <strong>Team Discussion</strong> panel of any task, or click <strong>Open Full Chat</strong> to switch to a dedicated real-time messaging room with live message delivery.</p>
+                    </div>
+                </div>
 
-        <div class="accordion-item">
-            <div class="accordion-header" onclick="toggleAccordion(this)">
-                🔒 5. Security & Authentication
-                <span class="toggle-icon">⌄</span>
-            </div>
-            <div class="accordion-content">
-                <p>Modern authentication standards protect your workspace.</p>
-                <ul class="check-list">
-                    <li><span>✓</span> <div><strong>Google OAuth 2.0:</strong> One-click secure sign-in via verified Google accounts.</div></li>
-                    <li><span>✓</span> <div><strong>Hashed Passwords:</strong> Credentials are securely encrypted in the database.</div></li>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Action on a Shared Task</th>
+                                <th>Task Owner</th>
+                                <th>Collaborator</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Edit title, dates, notes, sub-tasks &amp; move columns</td>
+                                <td><span class="perm-yes">ALLOWED</span></td>
+                                <td><span class="perm-yes">ALLOWED</span></td>
+                            </tr>
+                            <tr>
+                                <td>Upload attachments &amp; send live chat messages</td>
+                                <td><span class="perm-yes">ALLOWED</span></td>
+                                <td><span class="perm-yes">ALLOWED</span></td>
+                            </tr>
+                            <tr>
+                                <td>Invite or remove collaborators</td>
+                                <td><span class="perm-yes">ALLOWED</span></td>
+                                <td><span class="perm-no">OWNER ONLY</span></td>
+                            </tr>
+                            <tr>
+                                <td>Permanently delete the task</td>
+                                <td><span class="perm-yes">ALLOWED</span></td>
+                                <td><span class="perm-no">OWNER ONLY</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 5. XP, Ranks & Leaderboard -->
+            <section class="doc-section" id="xp-leaderboard" data-doc-section>
+                <div class="section-head">
+                    <div class="section-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                            <path d="M4 22h16"></path>
+                            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                        </svg>
+                    </div>
+                    <h2>XP System, Ranks &amp; Top 10 Leaderboard</h2>
+                </div>
+                <p class="section-lead">
+                    Every completed task builds momentum. Moving any task into the <strong>Done</strong> column awards <strong>+10 XP</strong>. If a finished task is moved back to an earlier stage, <strong>10 XP</strong> is deducted so scores stay accurate.
+                </p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank Tier</th>
+                                <th>XP Range</th>
+                                <th>Progress Milestone</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge-dot"><span class="dot" style="background:#94A3B8;"></span>Novice</span></td>
+                                <td><span class="mono-val">0 &ndash; 49 XP</span></td>
+                                <td>Starting tier for every new workspace</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge-dot"><span class="dot" style="background:#60A5FA;"></span>Apprentice</span></td>
+                                <td><span class="mono-val">50 &ndash; 149 XP</span></td>
+                                <td>5+ completed tasks</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge-dot"><span class="dot" style="background:#34D399;"></span>Pro</span></td>
+                                <td><span class="mono-val">150 &ndash; 299 XP</span></td>
+                                <td>15+ completed tasks</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge-dot"><span class="dot" style="background:#F59E0B;"></span>Elite</span></td>
+                                <td><span class="mono-val">300 &ndash; 499 XP</span></td>
+                                <td>30+ completed tasks</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge-dot"><span class="dot" style="background:#818CF8;"></span>Legend</span></td>
+                                <td><span class="mono-val">500+ XP</span></td>
+                                <td>Top productivity mastery tier</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="callout">
+                    <strong>Opt-In Privacy on the Leaderboard:</strong> Your name is never shown publicly without your consent. Click <strong>Leaderboard</strong> in the top header and confirm if you want to join. Only opted-in members appear in the <strong>Top 10</strong> rankings (sorted highest XP first), and you can click <strong>Leave</strong> at any time to opt out immediately.
+                </div>
+            </section>
+
+            <!-- 6. Dashboard & Calendar -->
+            <section class="doc-section" id="analytics-calendar" data-doc-section>
+                <div class="section-head">
+                    <div class="section-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="20" x2="18" y2="10"></line>
+                            <line x1="12" y1="20" x2="12" y2="4"></line>
+                            <line x1="6" y1="20" x2="6" y2="14"></line>
+                        </svg>
+                    </div>
+                    <h2>Productivity Dashboard &amp; Calendar</h2>
+                </div>
+                <p class="section-lead">
+                    Step back from individual cards to inspect your consistency patterns, workload balance, and upcoming deadlines.
+                </p>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>120-Day Activity Heatmap <span class="tag-mono">/dashboard</span></h3>
+                        <p>Tracks how many tasks you finish each day over the last 120 days, alongside your <strong>Current Streak</strong>, <strong>Longest Streak</strong>, and total <strong>Active Days</strong>. Hover any square to see exact daily completions.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Visual Breakdown Charts <span class="tag-mono">3 Charts</span></h3>
+                        <p>Inspect your workspace health across three live charts: a Status donut chart, a Priority bar chart, and a Category allocation pie chart.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Interactive Schedule View <span class="tag-mono">/calendar</span></h3>
+                        <p>View all personal and shared due dates across Month, Week, and List layouts. Click any scheduled item to jump back to your workspace.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Color-Coded Deadlines</h3>
+                        <p>Calendar entries are automatically styled for fast scanning: <strong style="color:var(--status-green);">Green</strong> for completed tasks, <strong style="color:var(--status-red);">Red</strong> for High-priority deadlines, and <strong style="color:var(--brand-accent);">Indigo</strong> for standard items.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. Exports & Daily Briefings -->
+            <section class="doc-section" id="exports-alerts" data-doc-section>
+                <div class="section-head">
+                    <div class="section-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                    </div>
+                    <h2>Exports, Backups &amp; Daily Briefings</h2>
+                </div>
+                <p class="section-lead">
+                    Take your task data offline whenever you need a clean report for review, archiving, or spreadsheet analysis.
+                </p>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>CSV Spreadsheet Export <span class="tag-mono">.csv</span></h3>
+                        <p>Downloads <span class="mono-val">TaskPro_Elite_Backup.csv</span> containing every task's name, category, priority, status, due date, and notes—ready for Excel or Google Sheets.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Print-Ready PDF Report <span class="tag-mono">.pdf</span></h3>
+                        <p>Generates <span class="mono-val">TaskPro_Report.pdf</span> with a structured summary table of your board, ideal for weekly status updates or project submissions.</p>
+                    </div>
+                </div>
+
+                <div class="callout">
+                    <strong>Automated 8:00 AM Daily Agenda:</strong> If your account uses a valid email address and you have unfinished tasks due that day, TaskPro Elite automatically sends a concise morning agenda at <strong>8:00 AM IST</strong> listing each due task and its priority.
+                </div>
+            </section>
+
+            <!-- 8. Security & Privacy -->
+            <section class="doc-section" id="security" data-doc-section>
+                <div class="section-head">
+                    <div class="section-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </div>
+                    <h2>Security, Privacy &amp; Account Controls</h2>
+                </div>
+                <p class="section-lead">
+                    TaskPro Elite applies layered web security across authentication, form submissions, live sockets, and file handling.
+                </p>
+
+                <ul class="spec-list">
+                    <li>
+                        <span class="spec-check" aria-hidden="true">&#10003;</span>
+                        <div><strong>Authentication &amp; Password Hashing:</strong> Sign in with Google OAuth 2.0 or a password stored using <span class="mono-val">PBKDF2-SHA256</span> cryptographic hashing—plain-text passwords are never saved.</div>
+                    </li>
+                    <li>
+                        <span class="spec-check" aria-hidden="true">&#10003;</span>
+                        <div><strong>CSRF &amp; XSS Protection:</strong> Every form submission and API request is verified with a server-side CSRF token, and user-generated comments and checklists are safely escaped before rendering.</div>
+                    </li>
+                    <li>
+                        <span class="spec-check" aria-hidden="true">&#10003;</span>
+                        <div><strong>Private Real-Time Channels:</strong> Socket.IO notifications and chat events are scoped to private per-user rooms—updates only reach the task owner and invited collaborators.</div>
+                    </li>
+                    <li>
+                        <span class="spec-check" aria-hidden="true">&#10003;</span>
+                        <div><strong>Profile &amp; Theme Sync:</strong> Click the gear icon next to the title on your board to update your display name, upload a profile picture, or change your password. Your Light/Dark preference stays synced across every page.</div>
+                    </li>
                 </ul>
-            </div>
-        </div>
+            </section>
+
+            <!-- 9. FAQ -->
+            <section class="doc-section" id="faq" data-doc-section>
+                <div class="section-head">
+                    <div class="section-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                    </div>
+                    <h2>Common Questions</h2>
+                </div>
+                <p class="section-lead">
+                    Quick answers to the most frequent questions from everyday users.
+                </p>
+
+                <div class="faq-list">
+                    <div class="faq-item open">
+                        <button type="button" class="faq-trigger" aria-expanded="true">
+                            <span>Why did my XP drop by 10 points?</span>
+                            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="faq-panel">
+                            You earn <strong>+10 XP</strong> whenever a task moves into the <strong>Done</strong> column. If you move that same task back out of Done (for example, back to In Progress), the 10 XP is automatically reversed so you cannot inflate scores by moving one card repeatedly.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button type="button" class="faq-trigger" aria-expanded="false">
+                            <span>Why is my name not showing on the Top 10 Leaderboard?</span>
+                            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="faq-panel">
+                            Participation is opt-in by default. Open the <strong>Leaderboard</strong> modal from the main board and click <strong>Join Leaderboard</strong>. Once opted in, you will appear whenever your XP places you within the Top 10 opted-in members.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button type="button" class="faq-trigger" aria-expanded="false">
+                            <span>Can a collaborator delete a task I shared with them?</span>
+                            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="faq-panel">
+                            No. Collaborators can edit task details, move the card across columns, add sub-tasks, upload files, and chat—but only the original task owner can delete the task or manage who has access.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button type="button" class="faq-trigger" aria-expanded="false">
+                            <span>Why was my file upload blocked?</span>
+                            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="faq-panel">
+                            For security, uploads are limited to <strong>5 MB</strong> and only safe document/image extensions are accepted: <span class="mono-val">PNG, JPG, JPEG, GIF, WEBP, PDF, TXT, DOCX</span>. Executable or unknown file formats are automatically rejected.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button type="button" class="faq-trigger" aria-expanded="false">
+                            <span>What does "Session expired" mean if a form doesn't submit?</span>
+                            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="faq-panel">
+                            TaskPro Elite uses time-bound security tokens (CSRF protection) on every form. If a browser tab stays idle for a long time, simply refresh the page once to get a fresh token and submit again.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="doc-footer">
+                <span>TaskPro Elite &mdash; Productivity Workspace Documentation</span>
+                <div class="footer-links">
+                    <a href="/">Board</a>
+                    <a href="/dashboard">Dashboard</a>
+                    <a href="/calendar">Calendar</a>
+                    <a href="/change_password">Security</a>
+                </div>
+            </footer>
+        </main>
     </div>
 
     <script>
-        function toggleAccordion(clickedHeader) {
-            const currentItem = clickedHeader.parentElement;
-            const allItems = document.querySelectorAll('.accordion-item');
-            
-            allItems.forEach(item => {
-                if (item !== currentItem) {
-                    item.classList.remove('active');
+        (function () {
+            /* 1. Theme Sync & Toggle */
+            const themeBtn = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            const themeLabel = document.getElementById('themeLabel');
+
+            const SUN_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+            const MOON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+
+            function renderThemeButton(theme) {
+                if (theme === 'dark') {
+                    themeIcon.innerHTML = SUN_SVG;
+                    themeLabel.textContent = 'Light';
+                } else {
+                    themeIcon.innerHTML = MOON_SVG;
+                    themeLabel.textContent = 'Dark';
+                }
+            }
+
+            renderThemeButton(document.documentElement.getAttribute('data-theme') || 'light');
+
+            themeBtn.addEventListener('click', function () {
+                const current = document.documentElement.getAttribute('data-theme') || 'light';
+                const next = current === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', next);
+                localStorage.setItem('taskpro_theme', next);
+                localStorage.setItem('theme', next);
+                renderThemeButton(next);
+            });
+
+            /* 2. Reading Progress Bar */
+            const progressBar = document.getElementById('readProgress');
+            window.addEventListener('scroll', function () {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+                progressBar.style.width = pct + '%';
+            }, { passive: true });
+
+            /* 3. Sidebar Scrollspy */
+            const sections = Array.from(document.querySelectorAll('section[data-doc-section]'));
+            const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
+
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            const id = entry.target.getAttribute('id');
+                            tocLinks.forEach(function (link) {
+                                link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+                            });
+                        }
+                    });
+                }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
+
+                sections.forEach(function (sec) { observer.observe(sec); });
+            }
+
+            /* 4. Live Documentation Search */
+            const searchInput = document.getElementById('docSearch');
+            const emptyState = document.getElementById('emptySearch');
+            const resetBtn = document.getElementById('resetSearchBtn');
+            const faqItems = Array.from(document.querySelectorAll('.faq-item'));
+
+            function runSearch() {
+                const q = searchInput.value.trim().toLowerCase();
+                let visibleCount = 0;
+
+                sections.forEach(function (sec) {
+                    const matches = !q || sec.textContent.toLowerCase().includes(q);
+                    sec.classList.toggle('is-hidden', !matches);
+                    if (matches) visibleCount++;
+                });
+
+                // Expand matching FAQs automatically when searching
+                if (q) {
+                    faqItems.forEach(function (item) {
+                        const hit = item.textContent.toLowerCase().includes(q);
+                        item.classList.toggle('open', hit);
+                        const btn = item.querySelector('.faq-trigger');
+                        if (btn) btn.setAttribute('aria-expanded', hit ? 'true' : 'false');
+                    });
+                }
+
+                emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+            }
+
+            searchInput.addEventListener('input', runSearch);
+            resetBtn.addEventListener('click', function () {
+                searchInput.value = '';
+                runSearch();
+                searchInput.focus();
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === '/' && document.activeElement !== searchInput) {
+                    e.preventDefault();
+                    searchInput.focus();
+                } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+                    searchInput.value = '';
+                    runSearch();
+                    searchInput.blur();
                 }
             });
 
-            currentItem.classList.toggle('active');
-        }
+            /* 5. FAQ Accordion */
+            faqItems.forEach(function (item) {
+                const btn = item.querySelector('.faq-trigger');
+                btn.addEventListener('click', function () {
+                    const willOpen = !item.classList.contains('open');
+                    faqItems.forEach(function (other) {
+                        other.classList.remove('open');
+                        const otherBtn = other.querySelector('.faq-trigger');
+                        if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+                    });
+                    if (willOpen) {
+                        item.classList.add('open');
+                        btn.setAttribute('aria-expanded', 'true');
+                    }
+                });
+            });
+        })();
     </script>
 </body>
 </html>
