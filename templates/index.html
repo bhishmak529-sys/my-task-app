@@ -3,22 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>TaskPro Elite - Board</title>
-    <!-- Google Fonts for Premium Aesthetic -->
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
 
-    <!-- ⚡ Instant Theme Initialization (Syncs with About & Calendar) -->
     <script>
         const savedTheme = localStorage.getItem('taskpro_theme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
     </script>
 
     <style>
-        /* 🎨 PREMIUM EARTHY MINIMALIST PALETTE */
-        :root { 
+        :root {
             --primary-light: #8B9FA0;
             --primary-dark: #5E716A;
             --bg-neutral: #ECEAE4;
@@ -28,7 +26,6 @@
             --white: #FFFFFF;
         }
 
-        /* 🌙 DARK MODE VARIABLES (Applied globally via data-theme & body class) */
         [data-theme="dark"], body.dark-mode {
             --bg-neutral: #0B0F19;
             --card-neutral: #111827;
@@ -54,13 +51,12 @@
             letter-spacing: 0.5px;
         }
 
-        /* Forms & Inputs */
-        .search-box, .date-picker, .filter-dropdown, .edit-input-field, .checklist-input, .modal-textarea { 
-            background: var(--white); 
-            color: var(--text-color); 
-            border: 1px solid var(--primary-light); 
-            border-radius: 8px; 
-            outline: none; 
+        .search-box, .date-picker, .filter-dropdown, .edit-input-field, .checklist-input, .modal-textarea {
+            background: var(--white);
+            color: var(--text-color);
+            border: 1px solid var(--primary-light);
+            border-radius: 8px;
+            outline: none;
             transition: all 0.3s ease;
             font-family: 'Inter', sans-serif;
         }
@@ -71,36 +67,33 @@
         .search-box { width: 100%; padding: 14px 15px; font-size: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
         .date-picker { padding: 14px 15px; font-size: 14px; }
         .checklist-input { flex-grow: 1; padding: 10px 12px; font-size: 13px; }
-        
-        /* Wrappers & Headers */
-        .progress-wrapper, .header-card { 
-            background: var(--white); 
-            padding: 20px; 
-            border-radius: 12px; 
-            margin-bottom: 25px; 
-            border: 1px solid rgba(139, 159, 160, 0.3); 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.03); 
+
+        .progress-wrapper, .header-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(139, 159, 160, 0.3);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
         }
         .progress-track { width: 100%; background: var(--card-neutral); border-radius: 8px; height: 12px; overflow: hidden; margin-top: 10px; }
-        .progress-fill { height: 100%; transition: width 0.8s ease-in-out; border-radius: 8px; background: var(--primary-dark); }
-        
-        /* Buttons (Accent Color) */
-        button, .btn-filter, .checklist-add-btn, .btn-submit-file { 
-            background: var(--accent-color); 
-            color: #FFFFFF; 
-            border: none; 
-            border-radius: 8px; 
-            font-weight: 600; 
-            cursor: pointer; 
-            transition: 0.3s ease; 
+        .progress-fill { height: 100%; transition: width 0.6s ease-in-out; border-radius: 8px; background: var(--primary-dark); }
+
+        button, .btn-filter, .checklist-add-btn, .btn-submit-file {
+            background: var(--accent-color);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s ease;
             font-family: 'Inter', sans-serif;
         }
         button:hover, .btn-filter:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(160, 120, 93, 0.3); }
-        
-        .btn-clear { background: var(--primary-light); color: #FFFFFF; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-weight: bold; display: flex; align-items: center; transition: 0.2s;}
+
+        .btn-clear { background: var(--primary-light); color: #FFFFFF; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-weight: bold; display: flex; align-items: center; transition: 0.2s; }
         .btn-clear:hover { background: var(--primary-dark); }
 
-        /* Links & Top Nav */
         .top-links a, .top-links button {
             background: var(--white);
             color: var(--text-color);
@@ -116,147 +109,155 @@
             gap: 5px;
         }
         .top-links a:hover, .top-links button:hover { background: var(--primary-light); color: #FFFFFF; }
-        
-        /* Dedicated Accent Buttons in Nav */
+
         .nav-accent { background: var(--accent-color) !important; color: #FFFFFF !important; border-color: var(--accent-color) !important; }
         .nav-primary { background: var(--primary-dark) !important; color: #FFFFFF !important; border-color: var(--primary-dark) !important; }
 
-        /* Kanban Board Customization */
         .kanban-board { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 20px; }
-        .kanban-column { 
-            background: var(--card-neutral); 
-            border-radius: 12px; 
-            padding: 15px; 
-            min-width: 280px; 
-            border: 1px solid rgba(94, 113, 106, 0.15); 
+        .kanban-column {
+            background: var(--card-neutral);
+            border-radius: 12px;
+            padding: 15px;
+            min-width: 280px;
+            border: 1px solid rgba(94, 113, 106, 0.15);
         }
-        .col-header { color: var(--primary-dark); font-weight: bold; font-size: 16px; border-bottom: 2px solid var(--primary-light); padding-bottom: 10px; margin-bottom: 15px; display: flex; justify-content: space-between;}
+        .col-header { color: var(--primary-dark); font-weight: bold; font-size: 16px; border-bottom: 2px solid var(--primary-light); padding-bottom: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; }
         .col-count { background: var(--white); color: var(--primary-dark); padding: 2px 8px; border-radius: 12px; font-size: 12px; }
 
-        /* Task Cards */
-        .task-card { 
-            background: var(--white); 
-            border-left: 5px solid var(--primary-dark); 
-            border-radius: 8px; 
-            padding: 15px; 
-            box-shadow: 0 2px 5px rgba(0,0,0,0.02); 
-            transition: 0.2s; 
+        .task-card {
+            background: var(--white);
+            border-left: 5px solid var(--primary-dark);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            transition: 0.2s;
             cursor: grab;
             margin-bottom: 15px;
         }
         .task-card:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.05); border-left-color: var(--accent-color); }
         .task-title { color: var(--text-color); font-weight: 600; font-size: 15px; margin: 10px 0; line-height: 1.4; }
-        
-        .badge { font-size: 11px; padding: 4px 8px; border-radius: 4px; font-weight: bold; margin-right: 5px; display: inline-block; margin-bottom: 5px;}
+
+        .badge { font-size: 11px; padding: 4px 8px; border-radius: 4px; font-weight: bold; margin-right: 5px; display: inline-block; margin-bottom: 5px; }
         .badge-cat { background: var(--bg-neutral); color: var(--text-color); border: 1px solid var(--primary-light); }
-        .badge-high { background: var(--accent-color); color: white; } 
+        .badge-high { background: var(--accent-color); color: white; }
         .badge-medium { background: var(--primary-light); color: white; }
         .badge-low { background: var(--card-neutral); color: var(--text-color); border: 1px solid var(--primary-light); }
 
-        .btn-action { font-size: 12px; text-decoration: none; padding: 5px 10px; border-radius: 4px; font-weight: 600; border: 1px solid var(--primary-light); color: var(--text-color); margin-right: 5px; transition: 0.2s;}
-        .btn-action:hover { background: var(--primary-dark); color: #FFFFFF; }
+        .btn-action { font-size: 12px; text-decoration: none; padding: 5px 10px; border-radius: 4px; font-weight: 600; border: 1px solid var(--primary-light); color: var(--text-color); background: transparent; margin-right: 5px; transition: 0.2s; display: inline-block; }
+        .btn-action:hover { background: var(--primary-dark); color: #FFFFFF; box-shadow: none; transform: none; }
+        .btn-delete-card { color: var(--accent-color); border-color: var(--accent-color); background: transparent; }
+        .btn-delete-card:hover { background: var(--accent-color); color: #FFFFFF; }
         .mobile-move-btn { background: var(--primary-light) !important; border: none; color: white !important; }
         .mobile-move-btn:hover { background: var(--accent-color) !important; }
 
-        /* Modals */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); z-index: 2000; justify-content: center; align-items: center; }
         .modal-box { background: var(--bg-neutral); color: var(--text-color); padding: 30px; border-radius: 12px; width: 90%; max-width: 550px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); position: relative; max-height: 90vh; overflow-y: auto; border: 1px solid var(--primary-light); animation: fadeIn 0.3s ease; }
-        .modal-textarea { width: 100%; height: 80px; padding: 12px; margin-top: 15px; resize: none;}
+        .modal-textarea { width: 100%; height: 80px; padding: 12px; margin-top: 15px; resize: none; }
         .modal-close { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: var(--primary-dark); transition: 0.2s; }
         .modal-close:hover { color: var(--accent-color); }
         @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
 
-        /* PRO-LEVEL ACTIVITY LOG STYLES */
-        .log-item { 
-            padding: 12px 15px; 
-            border-bottom: 1px solid var(--primary-light); 
-            display: flex; 
-            flex-direction: column; 
-            gap: 6px;
-            transition: background 0.2s ease;
+        .log-item { padding: 12px 15px; border-bottom: 1px solid var(--primary-light); display: flex; flex-direction: column; gap: 6px; transition: background 0.2s ease; border-radius: 8px; margin-bottom: 5px; }
+        .log-item:hover { background: var(--card-neutral); }
+        .log-description { font-size: 14px; font-weight: 500; color: var(--text-color); display: flex; align-items: center; gap: 10px; }
+        .log-time { font-size: 11.5px; color: var(--primary-dark); font-weight: 600; margin-left: 20px; display: flex; align-items: center; gap: 5px; }
+
+        .lb-join-box {
+            background: var(--white);
+            border: 1px solid var(--primary-light);
+            border-radius: 10px;
+            padding: 18px;
+            text-align: center;
+            margin-top: 14px;
+        }
+        .lb-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+            border: 1px solid var(--primary-light);
             border-radius: 8px;
-            margin-bottom: 5px;
-        }
-        .log-item:hover {
-            background: var(--card-neutral);
-        }
-        .log-description {
+            padding: 10px 14px;
+            margin-bottom: 8px;
             font-size: 14px;
-            font-weight: 500;
-            color: var(--text-color);
-            display: flex;
-            align-items: center;
-            gap: 10px;
         }
-        .log-time { 
-            font-size: 11.5px; 
-            color: var(--primary-dark); 
-            font-weight: 600; 
-            margin-left: 20px; 
-            display: flex;
-            align-items: center;
-            gap: 5px;
+        .lb-row-me {
+            border-color: var(--accent-color);
+            background: var(--card-neutral);
+            font-weight: 700;
         }
 
         .subtask-item { background: var(--white); padding: 10px 15px; border-radius: 6px; border: 1px solid var(--primary-light); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
         .subtask-title { font-size: 14px; font-weight: 500; color: var(--text-color); margin-left: 10px; flex-grow: 1; }
-        
+
         .xp-badge { background: var(--card-neutral); color: var(--text-color); border: 1px solid var(--accent-color); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-left: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
 
         .filter-panel-wrapper { display: flex; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; }
         .filter-dropdown { padding: 12px; font-size: 14px; flex-grow: 1; }
 
-        .flash-alert { background: var(--white); color: var(--text-color); border-left: 5px solid var(--primary-dark); padding: 15px 20px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); margin-bottom: 10px; font-weight: 600;}
+        .flash-alert { background: var(--white); color: var(--text-color); border-left: 5px solid var(--primary-dark); padding: 15px 20px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); margin-bottom: 10px; font-weight: 600; }
         .alert-success { border-left-color: var(--primary-dark); }
         .alert-error { border-left-color: var(--accent-color); }
-        
+
         .chat-container { max-height: 180px; overflow-y: auto; background: var(--white); padding: 10px; border-radius: 8px; margin-bottom: 10px; border: 1px solid var(--primary-light); }
         .chat-bubble { margin-bottom: 10px; font-size: 13px; padding: 10px 14px; background: var(--bg-neutral); border-radius: 8px; border-left: 3px solid var(--primary-dark); color: var(--text-color); }
         .chat-name { font-weight: bold; color: var(--primary-dark); }
         .chat-time { color: var(--primary-light); font-size: 11px; margin-left: 5px; }
 
-        /* 🖼️ HORIZONTAL SCROLLABLE ATTACHMENTS GALLERY */
-        .attachment-grid {
-            display: flex;
-            flex-direction: row;
-            flex-wrap: nowrap;
-            gap: 12px;
-            overflow-x: auto;
-            padding: 10px 5px;
-            width: 100%;
-            align-items: center;
-            box-sizing: border-box;
+        .full-chat-link {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            text-decoration: none;
+            border: 1px solid var(--primary-light);
+            background: var(--white);
+            padding: 4px 10px;
+            border-radius: 6px;
+            transition: 0.2s;
         }
+        .full-chat-link:hover { background: var(--primary-dark); color: #FFFFFF; }
 
-        .attachment-card { 
-            position: relative; 
-            width: 140px; 
-            flex: 0 0 auto; /* Prevents shrinking */
-            background: var(--white); 
-            border: 1px solid var(--primary-light); 
-            border-radius: 8px; 
-            padding: 10px; 
-            text-align: center; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            justify-content: space-between; 
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05); 
+        .collab-section { margin-top: 20px; padding-top: 20px; border-top: 1px dashed var(--primary-light); text-align: left; }
+        .collab-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .collab-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--white);
+            border: 1px solid var(--primary-light);
+            color: var(--text-color);
+            padding: 5px 10px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
         }
+        .collab-remove-btn {
+            background: transparent;
+            color: var(--accent-color);
+            border: none;
+            padding: 0 2px;
+            font-size: 13px;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .collab-remove-btn:hover { color: #ef4444; box-shadow: none; transform: none; }
+        .share-feedback { font-size: 12px; font-weight: 600; margin-top: 6px; min-height: 16px; }
+
+        .attachment-grid { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 12px; overflow-x: auto; padding: 10px 5px; width: 100%; align-items: center; box-sizing: border-box; }
+        .attachment-card { position: relative; width: 140px; flex: 0 0 auto; background: var(--white); border: 1px solid var(--primary-light); border-radius: 8px; padding: 10px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
         .attachment-card img { width: 100%; height: 90px; object-fit: cover; border-radius: 4px; cursor: zoom-in; transition: transform 0.2s; }
         .attachment-link { font-size: 12px; color: var(--primary-dark); text-decoration: none; margin-top: 8px; display: inline-block; font-weight: bold; }
         .delete-badge-btn { position: absolute; top: -8px; right: -8px; background: var(--accent-color); color: white; border: none; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: 0.2s; z-index: 10; }
-        
+
         .checklist-section, .file-upload-section, .chat-section { margin-top: 20px; padding-top: 20px; border-top: 1px dashed var(--primary-light); }
-        
-        /* Overdue styling matched to palette */
+
         .overdue-card { border-left: 5px solid var(--accent-color) !important; background: #fae8e3 !important; }
+        [data-theme="dark"] .overdue-card, body.dark-mode .overdue-card { background: rgba(239, 68, 68, 0.14) !important; }
         .badge-overdue { background: var(--accent-color) !important; color: white !important; font-weight: bold; }
     </style>
 </head>
 <body>
-    
-    <!-- 🌟 Toast Notification Box -->
+
     <div id="notification-toast" style="display: none; position: fixed; top: 80px; right: 20px; background-color: var(--primary-dark); color: #FFFFFF; padding: 15px 25px; border-radius: 8px; z-index: 9999; box-shadow: 0px 4px 15px rgba(0,0,0,0.1); transition: 0.3s; font-weight: 500;">
         🔔 <span id="notification-message">You have a new notification!</span>
     </div>
@@ -268,7 +269,7 @@
           <div class="flash-alert alert-{{ category }}">{{ message }}</div>
         {% endfor %}
         </div>
-        <script> setTimeout(() => { document.getElementById('fc').style.display='none'; }, 3500); </script>
+        <script>setTimeout(() => { const el = document.getElementById('fc'); if (el) el.style.display = 'none'; }, 3500);</script>
       {% endif %}
     {% endwith %}
 
@@ -280,28 +281,29 @@
                     {% if final_dp %}
                     <img src="{{ final_dp }}" alt="User DP" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary-light);">
                     {% endif %}
-                    
+
                     <div>
                         <div style="display: flex; align-items: center; gap: 10px;">
                             <h1 style="margin: 0; font-size: 26px; color: var(--text-color);">TaskPro Elite</h1>
                             <span id="settings-icon" title="Account Settings" onclick="document.getElementById('profileModal').style.display='flex'" style="cursor: pointer; font-size: 20px; color: var(--primary-dark);">⚙️</span>
                         </div>
                         {% set final_name = current_user.display_name if current_user.display_name else user_name.split('@')[0] %}
-                        
+
                         <p style="margin-top: 5px; margin-bottom: 0; display: flex; align-items: center; font-size: 14px;">
-                            Welcome back, <b style="color: var(--primary-dark); margin-left: 5px;">{{ final_name }}</b>! 
-                            <span class="xp-badge" title="Complete tasks to level up!">{{ current_user.badge }} ({{ current_user.xp }} XP)</span>
+                            Welcome back, <b style="color: var(--primary-dark); margin-left: 5px;">{{ final_name }}</b>!
+                            <span id="header-xp-badge" class="xp-badge" title="Complete tasks to level up!">{{ current_user.badge }} ({{ current_user.xp }} XP)</span>
                         </p>
                     </div>
                 </div>
-                
+
                 <div class="top-links" style="display: flex; gap: 10px; flex-wrap: wrap;">
                     <a href="/calendar">🗓️ Calendar</a>
-                    <button onclick="document.getElementById('activityModal').style.display='flex'">📜 Activity</button>
+                    <button type="button" onclick="document.getElementById('activityModal').style.display='flex'">📜 Activity</button>
                     <a href="/export" class="nav-primary">📗 CSV</a>
                     <a href="/export/pdf" class="nav-accent">📑 PDF</a>
                     <a href="/dashboard">📊 Dashboard</a>
                     <a href="#" id="theme-toggle">🌙 Dark</a>
+                    <button type="button" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
                 </div>
             </div>
         </div>
@@ -309,17 +311,18 @@
         <div class="progress-wrapper">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <span class="text-progress-title">Overall Board Progress</span>
-                <span style="font-weight: bold; font-size: 15px; color: var(--primary-dark);">
+                <span id="progress-text" style="font-weight: bold; font-size: 15px; color: var(--primary-dark);">
                     {{ progress }}% Completed
                 </span>
             </div>
             <div class="progress-track">
-                <div class="progress-fill" style="width: {{ progress }}%;"></div>
+                <div id="progress-fill" class="progress-fill" style="width: {{ progress }}%;"></div>
             </div>
         </div>
 
         <div style="background: var(--white); padding: 20px; border-radius: 12px; margin-bottom: 25px; border: 1px solid var(--primary-light); box-shadow: 0 2px 10px rgba(0,0,0,0.02);">
             <form action="/add" method="POST" style="display: flex; gap: 10px; flex-wrap: wrap; margin: 0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="text" name="task_name" class="search-box" style="margin-bottom: 0; flex-grow: 2;" placeholder="What needs to be done?" required>
                 <input type="date" name="due_date" class="date-picker" required title="Select Due Date">
                 <select name="category" class="filter-dropdown" style="flex-grow: 0;">
@@ -369,23 +372,24 @@
                 <div class="col-header">
                     <span>{{ status_title }}</span>
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <span class="col-count">{{ tasks|selectattr('status', 'equalto', status_key)|list|length }}</span>
+                        <span class="col-count" data-status-count="{{ status_key }}">{{ tasks|selectattr('status', 'equalto', status_key)|list|length }}</span>
                         {% if status_key == 'Done' %}
                         <form action="/clear_done" method="POST" onsubmit="return confirm('Are you sure you want to delete all completed tasks?');" style="margin: 0;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" style="padding: 4px 10px; font-size: 11px; background: var(--accent-color);">🧹 Clear</button>
                         </form>
                         {% endif %}
                     </div>
                 </div>
-                
+
                 <div class="sortable-task-list" data-status="{{ status_key }}" style="flex-grow: 1; min-height: 150px; display: flex; flex-direction: column; gap: 15px;">
                     {% for t in tasks if t.status == status_key %}
-                    <div class="task-card {% if t.is_overdue %}overdue-card{% endif %}" data-id="{{ t.id }}" data-desc="{{ t.description or '' }}" onclick="openModal(this, event)">
-                        
+                    <div class="task-card {% if t.is_overdue %}overdue-card{% endif %}" data-id="{{ t.id }}" data-desc="{{ t.description or '' }}" data-owner="{{ 'true' if t.user_id == current_user.id else 'false' }}" onclick="openModal(this, event)">
+
                         <div class="task-meta">
                             <span class="badge badge-cat">{{ t.category }}</span>
                             <span class="badge badge-{{ t.priority|lower }}">{{ t.priority }}</span>
-                            
+
                             {% if t.due_date %}
                                 {% if t.is_overdue %}
                                     <span class="badge badge-overdue">⚠️ OVERDUE: {{ t.due_date }}</span>
@@ -393,7 +397,7 @@
                                     <span class="badge badge-cat" style="background: var(--white);">📅 {{ t.due_date }}</span>
                                 {% endif %}
                             {% endif %}
-                            
+
                             {% if t.comments|length > 0 %}
                             <span class="badge" style="background: var(--primary-light); color: white;">💬 {{ t.comments|length }}</span>
                             {% endif %}
@@ -401,33 +405,38 @@
                             {% if t.attachments|length > 0 %}
                             <span class="badge" style="background: var(--primary-dark); color: white;">📎 {{ t.attachments|length }}</span>
                             {% endif %}
-                            
+
                             {% if current_user.username != t.owner.username %}
                             <span class="badge" style="background: var(--accent-color); color: white;">🤝 Shared</span>
                             {% endif %}
                         </div>
-                        
+
                         <div class="task-title" {% if t.status == 'Done' %}style="text-decoration: line-through; color: var(--primary-light);"{% endif %}>
                             {{ t.name }}
                         </div>
-                        
+
                         <div class="task-actions" style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
                             <div>
                                 <a href="/edit/{{ t.id }}" class="btn-action" onclick="event.stopPropagation();">Edit</a>
-                                <a href="/delete/{{ t.id }}" class="btn-action" style="color: var(--accent-color); border-color: var(--accent-color);" onclick="event.stopPropagation();">Delete</a>
+                                {% if t.user_id == current_user.id %}
+                                <form action="/delete/{{ t.id }}" method="POST" style="display: inline;" onclick="event.stopPropagation();" onsubmit="return confirm('Kya aap is task ko permanently delete karna chahte hain?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn-action btn-delete-card">Delete</button>
+                                </form>
+                                {% endif %}
                             </div>
-                            
+
                             {% if next_status %}
                             <button type="button" class="btn-action mobile-move-btn" onclick="moveTaskFast({{ t.id }}, '{{ next_status }}', event)" style="padding: 6px 12px; margin: 0;">{{ next_label }}</button>
                             {% endif %}
                         </div>
-                        
-                        <!-- Attachments Data for Modal -->
+
                         <div class="hidden-attachments-data" style="display:none;">
                             <div class="attachment-grid">
                                 {% for att in t.attachments %}
                                     <div class="attachment-card">
                                         <form action="/remove_attachment/{{ att.id }}" method="POST" style="margin:0; position:absolute; top:0; right:0;" onsubmit="if(confirm('Delete file permanently?')) { localStorage.setItem('reopen_modal', '{{ t.id }}'); return true; } return false;">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                             <button type="submit" class="delete-badge-btn" title="Delete File">✖</button>
                                         </form>
 
@@ -445,7 +454,7 @@
                                 <p style="color: var(--primary-light); font-size:13px; margin:0;">No file attached yet.</p>
                             {% endif %}
                         </div>
-                        
+
                     </div>
                     {% endfor %}
                 </div>
@@ -454,21 +463,21 @@
         </div>
     </div>
 
-    <!-- 👤 PROFILE MODAL -->
     <div id="profileModal" class="modal-overlay" onclick="this.style.display='none'">
         <div class="modal-box" style="max-width: 420px; padding: 0; text-align: center;" onclick="event.stopPropagation()">
-            
+
             <div style="display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid var(--primary-light);">
                 <span style="font-size: 24px; cursor: pointer; margin-right: 20px; font-weight: bold; color: var(--text-color);" onclick="document.getElementById('profileModal').style.display='none'">←</span>
                 <h3 style="margin: 0; font-size: 18px; font-family: 'Inter', sans-serif;">Settings & Preferences</h3>
             </div>
-            
+
             <div style="max-height: 75vh; overflow-y: auto; padding: 20px;">
                 <form action="/update_profile" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div style="text-align: center; margin-bottom: 25px;">
                         {% set final_dp = current_user.profile_pic if current_user.profile_pic else session.get('profile_pic') %}
                         <img id="dp-preview" src="{{ final_dp }}" alt="Profile" style="width: 95px; height: 95px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 3px solid var(--primary-light); transition: 0.2s;" onclick="document.getElementById('hidden-file-input').click()" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
-                        
+
                         <div style="margin-top: 10px;">
                             <span style="color: var(--primary-dark); font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: underline;" onclick="document.getElementById('hidden-file-input').click()">Edit picture</span>
                         </div>
@@ -476,11 +485,11 @@
                     </div>
 
                     <div style="background: var(--white); border: 1px solid var(--primary-light); border-radius: 12px; padding: 15px; margin-bottom: 20px; text-align: center;">
-                        <h4 style="margin: 0 0 5px 0; color: var(--accent-color); font-size: 16px; font-family: 'Inter', sans-serif;">Current Rank: {{ current_user.badge }}</h4>
-                        <p style="margin: 0; font-size: 13px; color: var(--text-color);"><b>{{ current_user.xp }}</b> / 500 XP to reach Legend 💎</p>
-                        
+                        <h4 id="modal-rank" style="margin: 0 0 5px 0; color: var(--accent-color); font-size: 16px; font-family: 'Inter', sans-serif;">Current Rank: {{ current_user.badge }}</h4>
+                        <p style="margin: 0; font-size: 13px; color: var(--text-color);"><b id="modal-xp">{{ current_user.xp }}</b> / 500 XP to reach Legend 💎</p>
+
                         <div style="width: 100%; background: var(--bg-neutral); height: 8px; border-radius: 4px; margin-top: 10px; overflow: hidden; border: 1px solid var(--primary-light);">
-                            <div style="height: 100%; background: var(--primary-dark); width: {{ [current_user.xp / 5, 100] | min }}%; transition: width 0.5s ease;"></div>
+                            <div id="modal-xp-bar" style="height: 100%; background: var(--primary-dark); width: {{ [current_user.xp / 5, 100] | min }}%; transition: width 0.5s ease;"></div>
                         </div>
                     </div>
 
@@ -489,7 +498,7 @@
                         {% set final_name = current_user.display_name if current_user.display_name else user_name.split('@')[0] %}
                         <input type="text" name="display_name" class="edit-input-field" style="width: 90%; padding: 10px;" value="{{ final_name }}" placeholder="Enter your name">
                     </div>
-                    
+
                     <button type="submit" style="padding: 12px 20px; width: 100%; margin-bottom: 15px;">Update Profile</button>
                 </form>
 
@@ -499,11 +508,11 @@
                     <a href="/change_password" style="background: var(--white); color: var(--text-color); border: 1px solid var(--primary-light); padding: 12px 15px; border-radius: 10px; text-decoration: none; font-weight: 600; display: flex; justify-content: space-between; align-items: center; transition: 0.2s;">
                         <span>🔒 Security & Password</span> <span style="color: var(--primary-dark);">➔</span>
                     </a>
-                    
+
                     <a href="/about" style="background: var(--white); color: var(--text-color); border: 1px solid var(--primary-light); padding: 12px 15px; border-radius: 10px; text-decoration: none; font-weight: 600; display: flex; justify-content: space-between; align-items: center; transition: 0.2s;">
                         <span>ℹ️ About Application</span> <span style="color: var(--primary-dark);">➔</span>
                     </a>
-                    
+
                     <a href="/logout" style="background: #fae8e3; color: var(--accent-color); border: 1px solid var(--accent-color); padding: 12px 15px; border-radius: 10px; text-decoration: none; font-weight: 600; display: flex; justify-content: space-between; align-items: center; transition: 0.2s;">
                         <span>🚪 Logout Securely</span> <span>➔</span>
                     </a>
@@ -512,7 +521,6 @@
         </div>
     </div>
 
-    <!-- 📜 PRO ACTIVITY LOG MODAL -->
     <div id="activityModal" class="modal-overlay" onclick="this.style.display='none'">
         <div class="modal-box" onclick="event.stopPropagation()">
             <span class="modal-close" onclick="document.getElementById('activityModal').style.display='none'" title="Close">&times;</span>
@@ -522,7 +530,7 @@
                     {% for log in logs %}
                     <div class="log-item">
                         <div class="log-description">
-                            <span style="color: var(--accent-color); font-size: 12px;">●</span> 
+                            <span style="color: var(--accent-color); font-size: 12px;">●</span>
                             {{ log.description }}
                         </div>
                         <span class="log-time">🗓️ {{ log.timestamp.strftime('%d %b, %I:%M %p') }}</span>
@@ -535,23 +543,53 @@
         </div>
     </div>
 
-    <!-- 📝 TASK DETAILS MODAL -->
+    <div id="leaderboardModal" class="modal-overlay" onclick="this.style.display='none'">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="document.getElementById('leaderboardModal').style.display='none'" title="Close">&times;</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-right: 28px;">
+                <h3 style="margin: 0;">🏆 Top 10 Leaderboard</h3>
+                <button type="button" id="lb-leave-btn" style="display: none; padding: 5px 10px; font-size: 11px; background: transparent; color: var(--accent-color); border: 1px solid var(--accent-color);" onclick="setLeaderboardOptIn(false)">Leave</button>
+            </div>
+
+            <div id="lb-permission-box" class="lb-join-box" style="display: none;">
+                <p style="margin: 0 0 14px 0; font-size: 14px; line-height: 1.5;">
+                    Kya aap Leaderboard mein join hona chahte hain? Join karne ke baad aapka naam aur XP Top 10 list mein dikhega.
+                </p>
+                <button type="button" style="padding: 10px 22px;" onclick="setLeaderboardOptIn(true)">Join Leaderboard</button>
+            </div>
+
+            <div id="lb-list-container" style="margin-top: 15px;"></div>
+        </div>
+    </div>
+
     <div id="descModal" class="modal-overlay" onclick="closeModal()">
         <div class="modal-box" onclick="event.stopPropagation()">
             <span class="modal-close" onclick="closeModal()" title="Close">&times;</span>
             <h3 id="modal-task-title" style="margin: 0; font-size: 22px;">Task Details</h3>
             <p style="color: var(--primary-dark); font-size: 13px; margin-top: 5px;">Add extra details, notes, or sub-tasks below:</p>
-            
+
             <textarea id="modal-desc-text" class="modal-textarea" placeholder="Type task details here..."></textarea>
-            
+
             <div style="text-align: right; margin-top: 15px;">
-                <button onclick="closeModal()" style="background: transparent; color: var(--primary-dark); border: 1px solid var(--primary-light); margin-right: 10px; padding: 10px 20px;">Cancel</button>
-                <button onclick="saveDescriptionData()" style="padding: 10px 20px;">Save Details</button>
+                <button type="button" onclick="closeModal()" style="background: transparent; color: var(--primary-dark); border: 1px solid var(--primary-light); margin-right: 10px; padding: 10px 20px;">Cancel</button>
+                <button type="button" onclick="saveDescriptionData()" style="padding: 10px 20px;">Save Details</button>
             </div>
 
-            <!-- CHAT SECTION -->
+            <div class="collab-section">
+                <h4 style="margin-top: 0; margin-bottom: 10px;">🤝 Share & Collaborators</h4>
+                <div id="share-controls-row" style="display: flex; gap: 10px;">
+                    <input type="text" id="share-username-input" class="checklist-input" placeholder="Enter friend's username or email...">
+                    <button type="button" class="checklist-add-btn" style="padding: 8px 16px;" onclick="shareCurrentTask()">Share</button>
+                </div>
+                <div id="share-feedback" class="share-feedback"></div>
+                <div id="collaborators-container" class="collab-list"></div>
+            </div>
+
             <div class="chat-section" style="text-align: center;">
-                <h4 style="margin-top:0; margin-bottom: 15px; text-align: left;">💬 Team Discussion</h4>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h4 style="margin: 0; text-align: left;">💬 Team Discussion</h4>
+                    <a id="open-full-chat-link" href="#" class="full-chat-link">Open Full Chat ↗</a>
+                </div>
                 <div id="comments-container" class="chat-container"></div>
                 <div class="checklist-input-row" style="margin-bottom: 15px; display: flex; gap: 10px;">
                     <input type="text" id="new-comment-input" class="checklist-input" placeholder="Type a quick message...">
@@ -561,7 +599,7 @@
 
             <div class="checklist-section">
                 <h4 style="margin-top:0; margin-bottom: 10px;">📝 Sub-Tasks (Checklist)</h4>
-                <div class="checklist-input-row">
+                <div class="checklist-input-row" style="display: flex; gap: 10px; margin-bottom: 10px;">
                     <input type="text" id="new-subtask-input" class="checklist-input" placeholder="Add a new sub-task...">
                     <button type="button" class="checklist-add-btn" onclick="addSubtask()">Add</button>
                 </div>
@@ -572,6 +610,7 @@
                 <h4 style="margin-top:0;">📎 Task Attachments</h4>
                 <div id="attachment-preview" style="margin: 15px 0; max-height: 200px; overflow-y: auto;"></div>
                 <form id="upload-form" action="" method="POST" enctype="multipart/form-data" onsubmit="localStorage.setItem('reopen_modal', activeCard.getAttribute('data-id'));">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="file" name="task_file" multiple required style="font-size: 13px; margin-top:10px; color: var(--text-color); display: block;">
                     <button type="submit" class="btn-submit-file" style="margin-top: 10px; padding: 8px 15px;">Upload File(s)</button>
                 </form>
@@ -579,23 +618,40 @@
         </div>
     </div>
 
-    <div id="imageLightbox" class="lightbox-overlay" onclick="closeLightbox()">
+    <div id="imageLightbox" class="lightbox-overlay" onclick="closeLightbox()" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 3000; justify-content: center; align-items: center;">
         <span class="lightbox-close-btn" style="position: absolute; top: 20px; right: 30px; color: white; font-size: 40px; cursor: pointer;">&times;</span>
         <img id="lightbox-image" style="max-width: 90%; max-height: 90%; border-radius: 8px;" src="" onclick="event.stopPropagation()">
     </div>
 
-    <!-- ================= SCRIPTS ================= -->
     <script>
-        function previewImage(event) {
-            const reader = new FileReader();
-            reader.onload = function(){ document.getElementById('dp-preview').src = reader.result; };
-            if(event.target.files[0]) reader.readAsDataURL(event.target.files[0]);
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str == null ? '' : String(str);
+            return div.innerHTML;
         }
 
-        // 🌗 UNIFIED THEME ENGINE
+        function postJSON(url, payload = {}) {
+            return fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify(payload)
+            }).then(res => res.json());
+        }
+
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function () { document.getElementById('dp-preview').src = reader.result; };
+            if (event.target.files[0]) reader.readAsDataURL(event.target.files[0]);
+        }
+
         const themeToggle = document.getElementById('theme-toggle');
         const body = document.body;
-        
+
         function applyInitialTheme() {
             const current = localStorage.getItem('taskpro_theme') || 'light';
             document.documentElement.setAttribute('data-theme', current);
@@ -614,65 +670,163 @@
             e.preventDefault();
             const isDark = body.classList.toggle('dark-mode');
             const newTheme = isDark ? 'dark' : 'light';
-            
             document.documentElement.setAttribute('data-theme', newTheme);
             localStorage.setItem('taskpro_theme', newTheme);
-            localStorage.setItem('theme', newTheme); // Legacy fallback sync
-            
+            localStorage.setItem('theme', newTheme);
             themeToggle.innerHTML = isDark ? '☀️ Light' : '🌙 Dark';
         });
+
+        function renderLeaderboardData(data) {
+            const permBox = document.getElementById('lb-permission-box');
+            const leaveBtn = document.getElementById('lb-leave-btn');
+            const listContainer = document.getElementById('lb-list-container');
+
+            permBox.style.display = data.opted_in ? 'none' : 'block';
+            leaveBtn.style.display = data.opted_in ? 'inline-block' : 'none';
+
+            listContainer.innerHTML = '';
+            if (!data.leaderboard || data.leaderboard.length === 0) {
+                listContainer.innerHTML = '<p style="color:var(--primary-dark); font-size:13px; text-align:center;">Abhi kisi ne join nahi kiya hai.</p>';
+                return;
+            }
+
+            data.leaderboard.forEach(item => {
+                const medal = item.rank === 1 ? '🥇' : item.rank === 2 ? '🥈' : item.rank === 3 ? '🥉' : `#${item.rank}`;
+                const meClass = item.is_me ? 'lb-row lb-row-me' : 'lb-row';
+                listContainer.innerHTML += `
+                    <div class="${meClass}">
+                        <div>
+                            <span style="margin-right: 8px;">${medal}</span>
+                            <span>${escapeHTML(item.name)}</span>
+                            <span style="font-size: 11px; color: var(--primary-dark); margin-left: 6px;">(${escapeHTML(item.badge)})</span>
+                        </div>
+                        <span style="font-weight: 700; color: var(--accent-color);">${item.xp} XP</span>
+                    </div>
+                `;
+            });
+        }
+
+        function openLeaderboardModal() {
+            const listContainer = document.getElementById('lb-list-container');
+            listContainer.innerHTML = '<p style="color:var(--primary-dark); font-size:13px; text-align:center;">Loading leaderboard...</p>';
+            document.getElementById('leaderboardModal').style.display = 'flex';
+            fetch('/api/leaderboard')
+                .then(res => res.json())
+                .then(renderLeaderboardData);
+        }
+
+        function setLeaderboardOptIn(join) {
+            postJSON('/api/leaderboard/toggle', { join: join })
+                .then(renderLeaderboardData);
+        }
 
         let activeCard = null;
         function openModal(card, event) {
             activeCard = card;
             const taskId = card.getAttribute('data-id');
+            const isOwner = card.getAttribute('data-owner') === 'true';
+
             document.getElementById('modal-task-title').innerText = "📝 " + card.querySelector('.task-title').innerText;
             document.getElementById('modal-desc-text').value = card.getAttribute('data-desc');
             document.getElementById('upload-form').action = "/upload_attachment/" + taskId;
+            document.getElementById('open-full-chat-link').href = "/chat/" + taskId;
             document.getElementById('attachment-preview').innerHTML = card.querySelector('.hidden-attachments-data').innerHTML;
-            
+
+            document.getElementById('share-username-input').value = '';
+            document.getElementById('share-feedback').textContent = '';
+            document.getElementById('share-controls-row').style.display = isOwner ? 'flex' : 'none';
+
+            loadCollaborators(taskId, isOwner);
             loadSubtasks(taskId);
-            loadComments(taskId); 
+            loadComments(taskId);
             document.getElementById('descModal').style.display = 'flex';
         }
-        
+
         function closeModal() {
             document.getElementById('descModal').style.display = 'none';
             activeCard = null;
+        }
+
+        function loadCollaborators(taskId, isOwner) {
+            fetch(`/get_collaborators/${taskId}`).then(res => res.json()).then(users => {
+                const container = document.getElementById('collaborators-container');
+                container.innerHTML = '';
+                if (!users || users.length === 0) {
+                    container.innerHTML = '<span style="color:var(--primary-dark); font-size:12px;">No collaborators added yet.</span>';
+                    return;
+                }
+                users.forEach(u => {
+                    const removeBtn = isOwner
+                        ? `<button type="button" class="collab-remove-btn" title="Remove" onclick="removeCollaborator(${taskId}, ${u.id})">✖</button>`
+                        : '';
+                    container.innerHTML += `
+                        <span class="collab-chip">
+                            👤 ${escapeHTML(u.username)} ${removeBtn}
+                        </span>
+                    `;
+                });
+            });
+        }
+
+        function shareCurrentTask() {
+            if (!activeCard) return;
+            const taskId = activeCard.getAttribute('data-id');
+            const isOwner = activeCard.getAttribute('data-owner') === 'true';
+            const input = document.getElementById('share-username-input');
+            const feedback = document.getElementById('share-feedback');
+            const friendUsername = input.value.trim();
+
+            if (!friendUsername) return;
+
+            postJSON('/share_task', { task_id: parseInt(taskId), friend_username: friendUsername }).then(data => {
+                feedback.style.color = data.success ? '#10b981' : '#ef4444';
+                feedback.textContent = data.message || 'Done';
+                if (data.success) {
+                    input.value = '';
+                    loadCollaborators(taskId, isOwner);
+                }
+            });
+        }
+
+        function removeCollaborator(taskId, userId) {
+            if (!activeCard) return;
+            const isOwner = activeCard.getAttribute('data-owner') === 'true';
+            postJSON(`/remove_collaborator/${taskId}/${userId}`).then(data => {
+                if (data.success) {
+                    loadCollaborators(taskId, isOwner);
+                }
+            });
         }
 
         function loadComments(taskId) {
             fetch(`/get_comments/${taskId}`).then(res => res.json()).then(data => {
                 const container = document.getElementById('comments-container');
                 container.innerHTML = '';
-                if(data.length === 0) {
+                if (data.length === 0) {
                     container.innerHTML = '<p style="color:var(--primary-dark); font-size:12px; text-align:center;">No comments yet.</p>';
                     return;
                 }
                 data.forEach(c => {
                     container.innerHTML += `
                         <div class="chat-bubble" style="text-align: left;">
-                            <span class="chat-name">${c.username}</span> <span class="chat-time">${c.time}</span><br>
-                            <span>${c.text}</span>
+                            <span class="chat-name">${escapeHTML(c.username)}</span> <span class="chat-time">${escapeHTML(c.time)}</span><br>
+                            <span>${escapeHTML(c.text)}</span>
                         </div>
                     `;
                 });
-                container.scrollTop = container.scrollHeight; 
+                container.scrollTop = container.scrollHeight;
             });
         }
 
         function addComment() {
-            if(!activeCard) return;
+            if (!activeCard) return;
             const taskId = activeCard.getAttribute('data-id');
             const text = document.getElementById('new-comment-input').value.trim();
-            if(!text) return;
+            if (!text) return;
 
-            fetch(`/add_comment/${taskId}`, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: text })
-            }).then(res => res.json()).then(data => {
-                if(data.success) { 
-                    document.getElementById('new-comment-input').value = ''; 
+            postJSON(`/add_comment/${taskId}`, { text: text }).then(data => {
+                if (data.success) {
+                    document.getElementById('new-comment-input').value = '';
                     loadComments(taskId);
                 }
             });
@@ -688,8 +842,8 @@
                     container.innerHTML += `
                         <div class="subtask-item">
                             <input type="checkbox" style="cursor:pointer; margin-right: 10px;" ${checked} onchange="toggleSubtask(${sub.id})">
-                            <span style="flex-grow: 1; font-size: 14px; font-weight: 500; ${style}">${sub.title}</span>
-                            <button style="background:transparent; color:#ef4444; padding:0; font-size:16px; border:none; cursor:pointer;" onclick="deleteSubtask(${sub.id})">✖</button>
+                            <span style="flex-grow: 1; font-size: 14px; font-weight: 500; ${style}">${escapeHTML(sub.title)}</span>
+                            <button type="button" style="background:transparent; color:#ef4444; padding:0; font-size:16px; border:none; cursor:pointer;" onclick="deleteSubtask(${sub.id})">✖</button>
                         </div>
                     `;
                 });
@@ -697,23 +851,29 @@
         }
 
         function addSubtask() {
-            if(!activeCard) return;
+            if (!activeCard) return;
             const taskId = activeCard.getAttribute('data-id');
             const input = document.getElementById('new-subtask-input');
-            if(!input.value.trim()) return;
-            fetch(`/add_subtask/${taskId}`, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title: input.value.trim() })
-            }).then(res => res.json()).then(data => { if(data.success) { input.value = ''; loadSubtasks(taskId); }});
+            if (!input.value.trim()) return;
+            postJSON(`/add_subtask/${taskId}`, { title: input.value.trim() }).then(data => {
+                if (data.success) {
+                    input.value = '';
+                    loadSubtasks(taskId);
+                }
+            });
         }
 
         function toggleSubtask(subId) {
-            fetch(`/toggle_subtask/${subId}`, { method: 'POST' }).then(res => res.json()).then(data => { if(data.success) loadSubtasks(activeCard.getAttribute('data-id')); });
+            postJSON(`/toggle_subtask/${subId}`).then(data => {
+                if (data.success) loadSubtasks(activeCard.getAttribute('data-id'));
+            });
         }
 
         function deleteSubtask(subId) {
-            if(confirm('Delete this sub-task?')) {
-                fetch(`/delete_subtask/${subId}`, { method: 'POST' }).then(res => res.json()).then(data => { if(data.success) loadSubtasks(activeCard.getAttribute('data-id')); });
+            if (confirm('Delete this sub-task?')) {
+                postJSON(`/delete_subtask/${subId}`).then(data => {
+                    if (data.success) loadSubtasks(activeCard.getAttribute('data-id'));
+                });
             }
         }
 
@@ -722,17 +882,14 @@
             document.getElementById('imageLightbox').style.display = 'flex';
         }
         function closeLightbox() { document.getElementById('imageLightbox').style.display = 'none'; }
-        
+
         function saveDescriptionData() {
-            if(!activeCard) return;
+            if (!activeCard) return;
             const taskId = activeCard.getAttribute('data-id');
             const descValue = document.getElementById('modal-desc-text').value;
 
-            fetch('/save_description', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ task_id: taskId, description: descValue })
-            }).then(res => res.json()).then(data => {
-                if(data.success) {
+            postJSON('/save_description', { task_id: taskId, description: descValue }).then(data => {
+                if (data.success) {
                     activeCard.setAttribute('data-desc', descValue);
                     closeModal();
                 }
@@ -742,34 +899,87 @@
         function fireCelebration() {
             confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
         }
-        
-        function moveTaskFast(taskId, newStatus, event) {
-            if(event) event.stopPropagation(); 
-            
-            const taskCard = document.querySelector(`.task-card[data-id="${taskId}"]`);
-            if (taskCard) {
-                const targetList = document.querySelector(`.sortable-task-list[data-status="${newStatus}"]`);
-                if (targetList) {
-                    targetList.appendChild(taskCard);
-                    if(newStatus === 'Done') {
-                        taskCard.style.opacity = '0.5';
-                        const titleEl = taskCard.querySelector('.task-title');
-                        if(titleEl) titleEl.style.textDecoration = 'line-through';
-                    }
+
+        const NEXT_STATUS_MAP = {
+            'Backlog': { next: 'To Do', label: 'Move ➔' },
+            'To Do': { next: 'In Progress', label: 'Move ➔' },
+            'In Progress': { next: 'Done', label: 'Finish' },
+            'Done': null
+        };
+
+        function syncCardUI(cardEl, newStatus) {
+            const taskId = cardEl.getAttribute('data-id');
+            const titleEl = cardEl.querySelector('.task-title');
+            const actionsEl = cardEl.querySelector('.task-actions');
+            const oldBtn = actionsEl.querySelector('.mobile-move-btn');
+
+            if (newStatus === 'Done') {
+                cardEl.classList.remove('overdue-card');
+                if (titleEl) {
+                    titleEl.style.textDecoration = 'line-through';
+                    titleEl.style.color = 'var(--primary-light)';
                 }
+            } else if (titleEl) {
+                titleEl.style.textDecoration = 'none';
+                titleEl.style.color = 'var(--text-color)';
             }
 
-            fetch('/update_status', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ task_id: taskId, new_status: newStatus })
-            }).then(res => res.json()).then(data => {
-                if(data.success) {
-                    if (newStatus === 'Done') {
-                        fireCelebration(); 
-                        setTimeout(() => { window.location.reload(); }, 1200); 
-                    } else {
-                        window.location.reload(); 
-                    }
+            if (oldBtn) oldBtn.remove();
+            const nextCfg = NEXT_STATUS_MAP[newStatus];
+            if (nextCfg) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'btn-action mobile-move-btn';
+                btn.style.cssText = 'padding: 6px 12px; margin: 0;';
+                btn.textContent = nextCfg.label;
+                btn.onclick = (e) => moveTaskFast(taskId, nextCfg.next, e);
+                actionsEl.appendChild(btn);
+            }
+        }
+
+        function applyBoardStats(data) {
+            if (typeof data.progress !== 'undefined') {
+                const pText = document.getElementById('progress-text');
+                const pFill = document.getElementById('progress-fill');
+                if (pText) pText.textContent = `${data.progress}% Completed`;
+                if (pFill) pFill.style.width = `${data.progress}%`;
+            }
+
+            if (data.counts) {
+                Object.keys(data.counts).forEach(statusKey => {
+                    const countEl = document.querySelector(`[data-status-count="${statusKey}"]`);
+                    if (countEl) countEl.textContent = data.counts[statusKey];
+                });
+            }
+
+            if (typeof data.xp !== 'undefined' && data.badge) {
+                const headerBadge = document.getElementById('header-xp-badge');
+                const modalRank = document.getElementById('modal-rank');
+                const modalXp = document.getElementById('modal-xp');
+                const modalBar = document.getElementById('modal-xp-bar');
+                if (headerBadge) headerBadge.textContent = `${data.badge} (${data.xp} XP)`;
+                if (modalRank) modalRank.textContent = `Current Rank: ${data.badge}`;
+                if (modalXp) modalXp.textContent = data.xp;
+                if (modalBar) modalBar.style.width = `${Math.min(data.xp / 5, 100)}%`;
+            }
+        }
+
+        function moveTaskFast(taskId, newStatus, event) {
+            if (event) event.stopPropagation();
+
+            const taskCard = document.querySelector(`.task-card[data-id="${taskId}"]`);
+            const targetList = document.querySelector(`.sortable-task-list[data-status="${newStatus}"]`);
+            if (taskCard && targetList) {
+                targetList.appendChild(taskCard);
+                syncCardUI(taskCard, newStatus);
+            }
+
+            postJSON('/update_status', { task_id: taskId, new_status: newStatus }).then(data => {
+                if (data.success) {
+                    applyBoardStats(data);
+                    if (newStatus === 'Done') fireCelebration();
+                } else {
+                    window.location.reload();
                 }
             });
         }
@@ -783,41 +993,33 @@
             }
         });
 
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function () {
             document.querySelectorAll('.sortable-task-list').forEach(list => {
                 Sortable.create(list, {
-                    group: 'kanban-board', animation: 150, 
+                    group: 'kanban-board',
+                    animation: 150,
                     onEnd: function (evt) {
+                        if (evt.from === evt.to) return;
                         const itemEl = evt.item;
-                        const toList = evt.to;
                         const taskId = itemEl.getAttribute('data-id');
-                        const newStatus = toList.getAttribute('data-status');
+                        const newStatus = evt.to.getAttribute('data-status');
 
-                        if (evt.from !== evt.to) {
-                            fetch('/update_status', {
-                                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ task_id: taskId, new_status: newStatus })
-                            }).then(res => res.json()).then(data => { 
-                                if (data.success) {
-                                    if (newStatus === 'Done') {
-                                        fireCelebration();
-                                        itemEl.style.opacity = '0.5';
-                                        const titleEl = itemEl.querySelector('.task-title');
-                                        if(titleEl) titleEl.style.textDecoration = 'line-through';
-                                        setTimeout(() => { window.location.reload(); }, 1200);
-                                    } else {
-                                        window.location.reload();
-                                    }
-                                }
-                            });
-                        }
+                        syncCardUI(itemEl, newStatus);
+                        postJSON('/update_status', { task_id: taskId, new_status: newStatus }).then(data => {
+                            if (data.success) {
+                                applyBoardStats(data);
+                                if (newStatus === 'Done') fireCelebration();
+                            } else {
+                                window.location.reload();
+                            }
+                        });
                     }
                 });
             });
         });
 
         const searchInput = document.getElementById('live-search');
-        searchInput.addEventListener('input', function() {
+        searchInput.addEventListener('input', function () {
             const searchText = this.value.toLowerCase();
             document.querySelectorAll('.task-card').forEach(card => {
                 const title = card.querySelector('.task-title').innerText.toLowerCase();
@@ -826,38 +1028,38 @@
             });
         });
     </script>
-    
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
     <script>
         const socket = io();
-        const myUsername = "{{ current_user.display_name or current_user.username.split('@')[0] }}";
-        
-        socket.on('board_changed', function(data) {
-            if (data && data.user && data.user !== myUsername) {
-                var toast = document.getElementById('notification-toast');
-                document.getElementById('notification-message').innerText = `🔔 ${data.user} moved task '${data.task}' to ${data.status}!`;
+        const myUserId = {{ current_user.id }};
+
+        socket.on('board_changed', function (data) {
+            if (data && data.user_id !== myUserId) {
+                const toast = document.getElementById('notification-toast');
+                document.getElementById('notification-message').textContent = `${data.user} moved task '${data.task}' to ${data.status}!`;
                 toast.style.display = 'block';
-                setTimeout(() => window.location.reload(), 2500);
+                setTimeout(() => window.location.reload(), 2000);
             }
         });
 
-        socket.on('notify_user', function(data) {
-            var toast = document.getElementById('notification-toast');
-            document.getElementById('notification-message').innerText = data.msg;
+        socket.on('notify_user', function (data) {
+            const toast = document.getElementById('notification-toast');
+            document.getElementById('notification-message').textContent = data.msg;
             toast.style.display = 'block';
             setTimeout(() => toast.style.display = 'none', 4000);
         });
-        
-        socket.on('new_chat_message', function(data) {
+
+        socket.on('new_chat_message', function (data) {
             if (activeCard && activeCard.getAttribute('data-id') == data.task_id) {
                 const container = document.getElementById('comments-container');
                 container.innerHTML += `
                     <div class="chat-bubble" style="text-align: left; animation: fadeIn 0.3s ease;">
-                        <span class="chat-name">${data.username}</span> <span class="chat-time">${data.time}</span><br>
-                        <span>${data.text}</span>
+                        <span class="chat-name">${escapeHTML(data.username)}</span> <span class="chat-time">${escapeHTML(data.time)}</span><br>
+                        <span>${escapeHTML(data.text)}</span>
                     </div>`;
-                container.scrollTop = container.scrollHeight; 
-            }
+                container.scrollTop = container.scrollHeight;
+            }s
         });
     </script>
 </body>
