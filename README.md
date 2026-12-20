@@ -35,7 +35,7 @@
 <br />
 
 <a href="https://my-task-app-hens.onrender.com" target="_blank">
-  <img src="https://cdn.jsdelivr.net/gh/bhishmak529-sys/my-task-app@main/screenshot/board-preview.svg" alt="TaskPro Elite — Main Kanban Workspace" width="100%" />
+  <img src="https://cdn.jsdelivr.net/gh/bhishmak529-sys/my-task-app@main/screenshot/board-preview.png" alt="TaskPro Elite — Main Kanban Workspace" width="100%" />
 </a>
 
 <sub><em>TaskPro Elite Workspace — Zero-reload Kanban board, live XP rank badge, quick filtering, and unified Light/Dark theme engine.</em></sub>
@@ -46,7 +46,7 @@
 
 > [!IMPORTANT]
 > **Live Production Deployment:** Experience the full application at **[https://my-task-app-hens.onrender.com](https://my-task-app-hens.onrender.com)** using email registration or one-click **Google OAuth 2.0**.
-> *(Hosted on Render's free tier — initial cold start may take roughly 30–50 seconds after periods of inactivity.)*
+> *(Hosted on Render's free tier — initial cold start usually takes roughly 30–50 seconds after periods of inactivity.)*
 
 ---
 
@@ -74,24 +74,24 @@ Most personal to-do apps are either bloated enterprise tools or static CRUD list
   <tr>
     <td width="50%" align="center">
       <strong>Agile Kanban &amp; Zero-Reload Board</strong><br /><br />
-      <img src="https://cdn.jsdelivr.net/gh/bhishmak529-sys/my-task-app@main/screenshot/board-preview.svg" alt="Kanban Board" width="100%" />
+      <img src="https://cdn.jsdelivr.net/gh/bhishmak529-sys/my-task-app@main/screenshot/board-preview.png" alt="Kanban Board" width="100%" />
       <br /><sub>Drag-and-drop columns, overdue alerts, live search, and instant XP sync</sub>
     </td>
     <td width="50%" align="center">
       <strong>120-Day Heatmap &amp; Analytics Dashboard</strong><br /><br />
-      <img src="https://cdn.jsdelivr.net/gh/bhishmak529-sys/my-task-app@main/screenshot/dashboard-preview.svg" alt="Analytics Dashboard" width="100%" />
+      <img src="https://cdn.jsdelivr.net/gh/bhishmak529-sys/my-task-app@main/screenshot/dashboard-preview.png" alt="Analytics Dashboard" width="100%" />
       <br /><sub>GitHub-style streak matrix with Status, Priority, and Category Chart.js graphs</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
       <strong>Interactive FullCalendar Schedule</strong><br /><br />
-      <img src="https://cdn.jsdelivr.net/gh/bhishmak529-sys/my-task-app@main/screenshot/calendar-preview.svg" alt="Calendar View" width="100%" />
+      <img src="https://cdn.jsdelivr.net/gh/bhishmak529-sys/my-task-app@main/screenshot/calendar-preview.png" alt="Calendar View" width="100%" />
       <br /><sub>Month, Week &amp; List views with color-coded deadlines</sub>
     </td>
     <td width="50%" align="center">
       <strong>Dedicated Real-Time Task Chat</strong><br /><br />
-      <img src="https://cdn.jsdelivr.net/gh/bhishmak529-sys/my-task-app@main/screenshot/chat-preview.svg" alt="Real-Time Chat" width="100%" />
+      <img src="https://cdn.jsdelivr.net/gh/bhishmak529-sys/my-task-app@main/screenshot/chat-preview.png" alt="Real-Time Chat" width="100%" />
       <br /><sub>Private WebSocket chat rooms scoped to task owners and collaborators</sub>
     </td>
   </tr>
@@ -434,13 +434,13 @@ my-task-app/
 ├── app.py                        # Flask app, ORM models, Socket.IO rooms, CSRF & APScheduler
 ├── Procfile                      # Render/Gunicorn Eventlet process configuration
 ├── requirements.txt              # Pinned Python dependencies
-├── make_previews.py              # Script to regenerate vector SVG UI previews
+├── make_previews.py              # Optional script to generate SVG UI previews
 ├── README.md                     # Project documentation
 ├── screenshot/
-│   ├── board-preview.svg         # Main Kanban board hero preview
-│   ├── dashboard-preview.svg     # Heatmap & Chart.js dashboard preview
-│   ├── calendar-preview.svg      # FullCalendar schedule preview
-│   └── chat-preview.svg          # Real-time task chat preview
+│   ├── board-preview.png         # Main Kanban board hero preview
+│   ├── dashboard-preview.png     # Heatmap & Chart.js dashboard preview
+│   ├── calendar-preview.png      # FullCalendar schedule preview
+│   └── chat-preview.png          # Real-time task chat preview
 ├── static/
 │   ├── style.css                 # Base utility styles
 │   └── uploads/                  # Runtime directory for user avatars & task attachments
