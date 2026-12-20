@@ -35,7 +35,7 @@
 <br />
 
 <a href="https://my-task-app-hens.onrender.com" target="_blank">
-  <img src="screenshots/board-preview.png" alt="TaskPro Elite — Main Kanban Workspace" width="100%" />
+  <img src="./screenshots/board-preview.svg" alt="TaskPro Elite — Main Kanban Workspace" width="100%" />
 </a>
 
 <sub><em>TaskPro Elite Workspace — Zero-reload Kanban board, live XP rank badge, quick filtering, and unified Light/Dark theme engine.</em></sub>
@@ -74,24 +74,24 @@ Most personal to-do apps are either bloated enterprise tools or static CRUD list
   <tr>
     <td width="50%" align="center">
       <strong>Agile Kanban &amp; Zero-Reload Board</strong><br /><br />
-      <img src="screenshots/board-preview.png" alt="Kanban Board" width="100%" />
+      <img src="./screenshots/board-preview.svg" alt="Kanban Board" width="100%" />
       <br /><sub>Drag-and-drop columns, overdue alerts, live search, and instant XP sync</sub>
     </td>
     <td width="50%" align="center">
       <strong>120-Day Heatmap &amp; Analytics Dashboard</strong><br /><br />
-      <img src="screenshots/dashboard-preview.png" alt="Analytics Dashboard" width="100%" />
+      <img src="./screenshots/dashboard-preview.svg" alt="Analytics Dashboard" width="100%" />
       <br /><sub>GitHub-style streak matrix with Status, Priority, and Category Chart.js graphs</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
       <strong>Interactive FullCalendar Schedule</strong><br /><br />
-      <img src="screenshots/calendar-preview.png" alt="Calendar View" width="100%" />
+      <img src="./screenshots/calendar-preview.svg" alt="Calendar View" width="100%" />
       <br /><sub>Month, Week &amp; List views with color-coded deadlines</sub>
     </td>
     <td width="50%" align="center">
       <strong>Dedicated Real-Time Task Chat</strong><br /><br />
-      <img src="screenshots/chat-preview.png" alt="Real-Time Chat" width="100%" />
+      <img src="./screenshots/chat-preview.svg" alt="Real-Time Chat" width="100%" />
       <br /><sub>Private WebSocket chat rooms scoped to task owners and collaborators</sub>
     </td>
   </tr>
@@ -435,10 +435,10 @@ myTaskapp/
 ├── requirements.txt              # Pinned Python dependencies
 ├── .gitignore                    # Ignores .env, venv/, __pycache__/, instance/, *.db, uploads
 ├── screenshots/
-│   ├── board-preview.png         # Main Kanban board hero screenshot
-│   ├── dashboard-preview.png     # Heatmap & Chart.js dashboard screenshot
-│   ├── calendar-preview.png      # FullCalendar schedule screenshot
-│   └── chat-preview.png          # Real-time task chat screenshot
+│   ├── board-preview.svg         # Main Kanban board hero preview
+│   ├── dashboard-preview.svg     # Heatmap & Chart.js dashboard preview
+│   ├── calendar-preview.svg      # FullCalendar schedule preview
+│   └── chat-preview.svg          # Real-time task chat preview
 ├── static/
 │   ├── style.css                 # Base utility styles
 │   └── uploads/                  # Runtime directory for user avatars & task attachments
